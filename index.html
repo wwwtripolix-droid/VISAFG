@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاكي مواعيد التأشيرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Roboto+Slab:wght@400;500&display=swap">
+<style>
+/* VOICE: a faithful training replica of a plain Bootstrap-era booking system — calm, functional
+   IDEA: the real appointment flow, screen for screen, wrapped in a hatched "training" band
+   PICTURE: the live booking screens themselves; flat mint illustrations on the portal home
+   COLOUR+TYPE: system sans, Bootstrap blue/teal/red/green, dark slate portal bars; Roboto Slab on portal titles
+   LAYOUT: training band, site header, one centered column; left step pills that stack on a phone */
+:root{color-scheme:light;--blue:#007bff;--teal:#17a2b8;--red:#dc3545;--green:#28a745;--gray:#6c757d;--g1:#f8f9fa;--g2:#e9ecef;--g3:#dee2e6;--g4:#ced4da;--ink:#212529;--dark:#1d3640;--mint:#b8f5d0}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*,::before,::after{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"IBM Plex Sans Arabic",sans-serif;overflow-x:clip}
+html[lang=ar] body{font-family:"IBM Plex Sans Arabic",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,h4{font-weight:500;line-height:1.2;margin:0 0 .5rem}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+p{margin:0 0 1rem}
+.container{max-width:1140px;margin:0 auto;padding:0 15px}
+.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.13em;flex:none}
+.tbar{background:repeating-linear-gradient(135deg,var(--mint) 0 10px,#fff 10px 20px);border-bottom:1px solid #000;font-size:13px}
+.tbar .tin{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;max-width:1140px;margin:0 auto;padding:5px 15px}
+.tbar b{background:#000;color:#fff;padding:3px 8px;font-weight:600}
+.tbar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.tbar nav a{flex:none;display:flex;align-items:center;min-height:34px;color:#000;background:#fff;border:1px solid #000;padding:0 10px;text-decoration:none;white-space:nowrap}
+.tbar nav a.on{background:#000;color:var(--mint)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--blue);border-radius:4px;background:var(--blue);color:#fff;font:inherit;font-size:15px;line-height:1.4;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{filter:brightness(.92);text-decoration:none}
+.btn.teal{background:var(--teal);border-color:var(--teal)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.green{background:var(--green);border-color:var(--green)}
+.btn.g{background:#fff;color:var(--blue)}
+.btn.os{background:#fff;color:var(--gray);border-color:var(--gray)}
+.btn.m{background:var(--mint);color:#000;border-color:#000}
+.btn.s{min-height:34px;padding:3px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid rgba(0,123,255,.5);outline-offset:1px}
+input,select,textarea{display:block;width:100%;min-height:40px;padding:6px 12px;font:inherit;font-size:16px;color:#495057;background:#fff;border:1px solid var(--g4);border-radius:4px}
+input[readonly]{background:var(--g2)}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox],input[type=radio]{display:inline-block;width:17px;height:17px;min-height:0;margin:0;padding:0;accent-color:var(--blue);flex:none}
+.up{text-transform:uppercase}
+.ig{display:flex;align-items:stretch}
+.ig>.igp{display:flex;align-items:center;gap:5px;padding:0 10px;background:var(--g2);border:1px solid var(--g4);border-inline-end:0;border-start-start-radius:4px;border-end-start-radius:4px;color:#495057;font-size:14px;white-space:nowrap}
+.ig>input,.ig>select{flex:1;border-start-start-radius:0;border-end-start-radius:0}
+.ig.ro>input{text-align:center}
+.frow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:12px}
+.frow>label{font-size:14px;color:#333}
+@media(min-width:700px){.frow{grid-template-columns:160px minmax(0,1fr);gap:16px;align-items:center}.frow>label{text-align:end}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.alert{padding:10px 14px;margin:0 0 14px;border:1px solid transparent;border-radius:4px;font-size:14px}
+.alert.i{background:#d1ecf1;color:#0c5460;border-color:#bee5eb}
+.alert.w{background:#fff3cd;color:#856404;border-color:#ffeeba}
+.alert.o{background:#d4edda;color:#155724;border-color:#c3e6cb}
+.alert.e{background:#f8d7da;color:#721c24;border-color:#f5c6cb}
+.alert ul{margin:4px 0 0;padding-inline-start:20px}
+.alert h3{font-size:17px;margin:0 0 4px}
+.inv{color:var(--red);font-size:13px}
+.hv{display:flex;align-items:center;justify-content:space-between;gap:12px;width:300px;max-width:100%;height:64px;padding:0 12px;background:#232323;color:#fff;border:1px solid #444;border-radius:3px;font-size:14px}
+.hvl{display:flex;align-items:center;gap:10px}
+.hv i{width:26px;height:26px;border-radius:50%;border:3px solid #666;border-top-color:#fff;animation:spin 1s linear infinite;flex:none}
+.hv.ok i{animation:none;border:0;background:#2bb24c;display:grid;place-items:center}
+.hv.ok i::after{content:"";width:11px;height:6px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
+.hv small{font-size:10px;color:#bbb;text-align:end;line-height:1.25}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bnav{border-bottom:1px solid var(--g3);box-shadow:0 2px 4px rgba(0,0,0,.05);background:#fff}
+.bnav .container{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-block:10px}
+.bnav-r{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:14px}
+.bnav-r>a:not(.btn){color:#333;min-height:34px;display:inline-flex;align-items:center}
+.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#123;line-height:1.05}
+.logo:hover{text-decoration:none}
+.logo i{flex:none;display:grid;place-items:center;width:34px;height:34px;background:#000;color:var(--mint);font:700 13px/1 Arial,sans-serif;font-style:normal}
+.logo span{font:700 13px/1.1 Arial,sans-serif;letter-spacing:.02em;color:#0b6f8c}
+.logo.big i{width:62px;height:62px;font-size:22px}.logo.big span{font-size:24px}
+.bk{padding-block:26px 40px}
+.ctr{text-align:center}
+.flag{display:block;margin:6px auto 0}
+.ofgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;max-width:780px;margin:20px auto 0}
+.ofc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:0;background:none;font:inherit;color:var(--gray);cursor:pointer;text-align:center}
+.ofc .ic{width:24px;height:24px}
+.ofc .city{font-size:clamp(17px,3vw,21px)}
+.ofc .ap{font-size:clamp(17px,3vw,21px);margin-top:16px}
+.ofc small{font-size:12.5px;line-height:1.5}
+.ofc:hover .city,.ofc:hover .ap{text-decoration:underline;color:#333}
+.flow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:800px){.flow{grid-template-columns:190px minmax(0,1fr);gap:24px}}
+.pills{display:flex;flex-direction:column;gap:2px}
+@media(max-width:799px){.pills{flex-direction:row;overflow-x:auto;border-bottom:1px solid var(--g3);padding-bottom:6px}}
+.pills button{flex:none;text-align:start;min-height:38px;padding:6px 12px;border:0;border-radius:4px;background:none;color:var(--blue);font:inherit;font-size:14px;cursor:pointer}
+.pills button.on{background:var(--blue);color:#fff}
+.pills button:disabled{color:var(--gray);cursor:default}
+.otitle{text-align:center;font-size:24px;padding-bottom:12px;border-bottom:1px solid var(--g3);margin-bottom:14px}
+.disc b{display:block;margin-bottom:4px;font-size:14px}.disc ul{font-size:14px;padding-inline-start:22px;margin:0 0 24px}
+.calhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.calhd h4{font-size:clamp(18px,3vw,22px);margin:0}
+.calhd .nx{text-align:end}
+.calhd a{cursor:pointer}
+.dlist{border-top:1px solid var(--g3)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;min-height:42px;align-items:stretch;border:0;border-bottom:1px solid var(--g3);background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:start;padding:0}
+.drow>span{display:flex;align-items:center;padding:8px 10px}
+.drow .dd{font-weight:600;border-inline-end:1px solid var(--g3)}
+.drow .da{justify-content:center;gap:6px;font-weight:600}
+.drow.past{background:#fcf8e3;color:#999}
+.drow.today{background:#d9edf7}
+.drow:disabled{cursor:default}
+.drow:not(:disabled):hover{background:#eef6ff}
+.sect{background:#ececec;padding:16px 14px;margin:0 0 16px}
+.sect h3{font-size:clamp(22px,4vw,28px);font-weight:600;display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:14px}
+.cd{font-size:22px;font-weight:700;margin:0}
+.rds{display:flex;gap:18px;flex-wrap:wrap;align-items:center;min-height:40px}
+.rds label{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.agree{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:12px}
+.agree input{margin-top:3px}
+.fbtns{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.smsn{display:flex;gap:10px;align-items:flex-start;max-width:360px;margin:0 0 16px;padding:10px 12px;background:#000;color:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:13px}
+.smsn b{display:block;font-size:20px;letter-spacing:.15em;direction:ltr;color:var(--mint)}
+.smsn button{margin-inline-start:auto;background:none;border:0;color:#aaa;font:inherit;cursor:pointer;min-height:32px}
+.sheet{position:relative;border:1px solid var(--g3);padding:14px;margin-top:10px;overflow:hidden;background:#fff}
+.sheet::after{content:"TRAINING COPY · نسخة تدريبية";position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-22deg);font:800 clamp(26px,6vw,58px)/1 Arial,sans-serif;color:rgba(220,53,69,.13);white-space:nowrap;pointer-events:none}
+.tnote{color:var(--red);font-size:12px;font-weight:700;text-align:center;margin-bottom:6px}
+.sttl{text-align:center;font-weight:600;font-size:14px;padding:8px 0;border-bottom:1px solid var(--g3)}
+.bc{display:block;width:180px;height:58px;margin:10px auto;fill:#000}
+.aid{text-align:center;font-size:clamp(20px,4vw,24px);margin:4px 0 10px}
+.stbl{width:100%;border-collapse:collapse;font-size:13px}
+.stbl th{text-align:start;padding:8px 6px;border-bottom:1px solid var(--g3);font-weight:700;color:#222}
+.stbl td{padding:8px 6px;vertical-align:top;border:0}
+.stbl td.big{font-size:22px}
+.dbox{background:#ececec;padding:8px 10px;font-size:13px}
+.docs{font-size:13px;padding-inline-start:30px;margin:10px 0}
+.docs li{margin-bottom:8px}
+.oaddr{font-size:clamp(18px,3.5vw,24px);margin:14px 0}
+.small{font-size:13px}.mut{color:var(--gray)}
+.bfoot{text-align:center;font-size:13px;color:#333;padding:16px 0 30px}
+.atop{background:var(--dark);color:#fff;font-size:13px}
+.atop .container{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:6px;flex-wrap:wrap}
+.atop button,.atop a{background:none;border:0;color:#fff;font:inherit;cursor:pointer;min-height:32px;padding:0 6px}
+.ahd .container{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;padding-block:18px}
+.ainfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;font-size:12px;color:#555}
+.ainfo b{display:block;color:#222;font-size:13px}
+@media(max-width:700px){.ahd .container{grid-template-columns:minmax(0,1fr)}}
+.anav{border-top:1px solid #eee;border-bottom:1px solid #eee}
+.anav .container{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.anav button,.anav a{flex:none;padding:14px 11px;background:none;border:0;font:500 14px/1.2 "Roboto Slab",Georgia,"IBM Plex Sans Arabic",serif;color:#333;cursor:pointer;white-space:nowrap;text-decoration:none}
+.anav .on{color:var(--teal)}
+.ddp{background:#fff;border-top:3px solid var(--teal);box-shadow:0 6px 12px rgba(0,0,0,.12)}
+.ddp .container{display:flex;flex-direction:column;padding-block:4px}
+.ddp a,.ddp button{min-height:42px;padding:10px 12px;font:inherit;font-size:14px;color:#333;background:none;border:0;text-align:start;cursor:pointer}
+.ddp a:hover,.ddp button:hover{background:var(--teal);color:#fff;text-decoration:none}
+.hero{background:#e3e3e3;padding:36px 0 44px;text-align:center}
+.hero small{display:block;font:16px "Roboto Slab",Georgia,"IBM Plex Sans Arabic",serif;color:#444}
+.hero .ln{width:44px;height:3px;background:var(--teal);margin:12px auto}
+.hero h1{font:400 clamp(20px,3vw,28px)/1.3 "Roboto Slab",Georgia,"IBM Plex Sans Arabic",serif;color:#333}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px;max-width:1030px;margin:26px auto 0;text-align:start}
+.c3{display:block;background:#fff;color:#333;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.c3:hover{text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.c3 svg{display:block;width:100%;height:auto}
+.c3 span{display:flex;align-items:center;gap:10px;padding:10px 14px;font:18px "Roboto Slab",Georgia,"IBM Plex Sans Arabic",serif}
+.c3 span i{width:34px;height:34px;border:1px solid #ccc;display:grid;place-items:center;font-style:normal;color:#555}
+.c3 span em{margin-inline-start:auto;font-style:normal;color:#888}
+.spec{padding:36px 0;text-align:center}
+.spec h2{font:400 22px/1.3 "Roboto Slab",Georgia,"IBM Plex Sans Arabic",serif;color:#555}
+.spec .gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:18px;text-align:start}
+.spec .it{display:flex;gap:10px;font-size:13px;color:#666}
+.spec .it i{flex:none;width:40px;height:40px;border-radius:50%;background:#333;color:#fff;display:grid;place-items:center;font-style:normal}
+.spec .it b{display:block;color:#222;font-size:14px}
+.afoot{background:var(--dark);color:#cfd8dc;font-size:13px;padding:28px 0}
+.afoot .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px}
+.afoot b{color:#fff;display:block;margin-bottom:6px}
+.pband{background:#f5f5f5;border-bottom:1px solid #eee}
+.pband .container{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-block:26px}
+.pband h1{font:500 clamp(20px,3vw,26px)/1.2 "Roboto Slab",Georgia,"IBM Plex Sans Arabic",serif;text-transform:uppercase;margin:0}
+.crumb{font-size:12px;color:#888}
+.apage{padding:26px 0 40px;font-size:14px}
+.side{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:800px){.side{grid-template-columns:220px minmax(0,1fr)}}
+.sidel{display:flex;flex-direction:column;border:1px solid #eee;align-self:start}
+.sidel button{min-height:42px;padding:10px 12px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:start;font:inherit;font-size:13px;cursor:pointer}
+.sidel button.on{background:var(--teal);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--g3);text-align:start;vertical-align:top}
+th{font-size:13px;color:#555}
+td.n,th.n{text-align:end;white-space:nowrap}
+.ftbl{max-width:560px;border:1px solid var(--g3)}.ftbl td,.ftbl th{border:1px solid var(--g3);font-size:13px;padding:5px 8px}
+.scroll{overflow-x:auto}
+.card{border:1px solid var(--g3);border-radius:4px;padding:16px;background:#fff}
+.card.soft{background:var(--g1)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px}
+fieldset{border:1px solid var(--g3);border-radius:4px;padding:12px;margin:0 0 14px}
+legend{font-weight:700;padding-inline:6px}
+label.f{display:block;margin:0 0 12px;font-weight:600;font-size:14px}
+label.f>input,label.f>select{margin-top:5px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--g3);border-radius:4px;margin:6px 0;cursor:pointer;font-size:14px}
+.chk input{margin-top:2px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.badge.ok{background:#d4edda;color:#155724}.badge.e{color:var(--red)}.badge.w{color:#856404}
+.tot{font:700 clamp(28px,5vw,40px)/1 Arial,sans-serif}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 18px;padding-inline-start:34px}
+.tl li::before{content:"";position:absolute;inset-inline-start:7px;top:4px;width:14px;height:14px;border:2px solid var(--g4);background:#fff;border-radius:50%;z-index:1}
+.tl li::after{content:"";position:absolute;inset-inline-start:13px;top:18px;bottom:-4px;width:2px;background:var(--g3)}
+.tl li:last-child::after{display:none}
+.tl li.d::before,.tl li.d::after{background:var(--blue);border-color:var(--blue)}
+.tl li.c::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 4px #d1ecf1}
+.tl li:not(.d):not(.c){color:#999}
+.tl li b{display:block}.tl li span{color:#777;font-size:13px}
+.task{background:#212529;color:#fff}
+.task .container{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start;justify-content:space-between;padding-block:12px}
+.task .btn.g{background:transparent;color:#fff;border-color:#fff}
+.task h3{margin:2px 0 6px;font-size:18px}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:13px}
+dl.kv dt{opacity:.7}dl.kv dd{margin:0;font-weight:600}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts button{text-align:start;min-height:44px;padding:9px 14px;border:1px solid var(--g4);border-radius:4px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.opts button.ok{background:#d4edda;border-color:#28a745}
+.opts button.no{background:#f8d7da;border-color:var(--red)}
+.prog{height:6px;background:var(--g2);margin:8px 0 14px;border-radius:3px}.prog i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.sc{display:grid;gap:10px}
+.sc article{border:1px solid var(--g3);border-radius:4px;padding:12px;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sc article.dn{border-color:var(--green);background:#f3fbf5}
+.sc article div{flex:1 1 260px}
+#toast{position:fixed;inset-inline:12px;bottom:16px;margin:auto;max-width:520px;background:#212529;color:#fff;padding:12px 16px;border-radius:6px;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}.hv i{animation:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--g3)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:#777}.stack td:empty{display:none}.stbl td.big{font-size:18px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><p style="padding:20px">Loading…</p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const KEY='visa-trainer-v2';
+let S;
+const tr=(a,e)=>S.lang==='ar'?a:e;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const p=String(s||'').split('-').map(Number);return new Date(p[0]||1970,(p[1]||1)-1,p[2]||1)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addM=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const ageAt=(dob,at)=>{const b=pd(dob),a=pd(at);let y=a.getFullYear()-b.getFullYear();if(a.getMonth()<b.getMonth()||(a.getMonth()===b.getMonth()&&a.getDate()<b.getDate()))y--;return y};
+const norm=s=>String(s??'').trim().toUpperCase().replace(/\s+/g,' ');
+const hsh=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const code=()=>String(Math.floor(100000+Math.random()*900000));
+const MEN=['January','February','March','April','May','June','July','August','September','October','November','December'],MAR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const dLong=s=>{const d=pd(s);return d.getDate()+' '+(S.lang==='ar'?MAR:MEN)[d.getMonth()]+' '+d.getFullYear()};
+const dDot=s=>{const d=pd(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
+const tDot=t=>{const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const HOL={'12-24':1,'02-17':1};
+const isHol=d=>!!HOL[pad(d.getMonth()+1)+'-'+pad(d.getDate())];
+const isClosed=d=>d.getDay()===5||d.getDay()===6||isHol(d);
+const workDay=(from,n)=>{let d=new Date(from),k=0;const st=n<0?-1:1;while(k<Math.abs(n)){d=addD(d,st);if(!isClosed(d))k++}return d};
+const ICO={user:'<svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="4.6" r="3.3"/><path d="M1.6 15.5c0-3.7 2.9-6.2 6.4-6.2s6.4 2.5 6.4 6.2z"/></svg>',
+ cal:'<svg class="ic" viewBox="0 0 16 16"><path d="M2 3h12v11.5H2zM3.4 6.5v6.6h9.2V6.5z" fill-rule="evenodd"/><rect x="4" y="1" width="1.6" height="3.4"/><rect x="10.4" y="1" width="1.6" height="3.4"/></svg>',
+ mail:'<svg class="ic" viewBox="0 0 16 16"><path d="M1 3h14v10H1zm1.6 1.4L8 8.6l5.4-4.2z"/></svg>',
+ phone:'<svg class="ic" viewBox="0 0 16 16"><path d="M3.2 1.2 6 1l1.4 3.4-1.9 1.3a8.8 8.8 0 0 0 4.8 4.8l1.3-1.9L15 10v2.8c0 .7-.6 1.2-1.2 1.2C7 14 2 9 2 2.4c0-.7.5-1.2 1.2-1.2z"/></svg>',
+ clock:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.6a5.4 5.4 0 1 1 0 10.8A5.4 5.4 0 0 1 8 2.6zM7.2 4v4.6l3.4 2 .8-1.3-2.6-1.6V4z"/></svg>',
+ book:'<svg class="ic" viewBox="0 0 16 16"><path d="M3 1h10v14H4.5A1.5 1.5 0 0 1 3 13.5zm2 2v2h6V3z"/></svg>',
+ warn:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 1 15.5 14.5H.5zm-.9 5v4.2h1.8V6zm0 5.4v1.6h1.8v-1.6z"/></svg>',
+ x:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM5.2 4.1 8 6.9l2.8-2.8 1.1 1.1L9.1 8l2.8 2.8-1.1 1.1L8 9.1l-2.8 2.8-1.1-1.1L6.9 8 4.1 5.2z"/></svg>',
+ doc:'<svg class="ic" viewBox="0 0 16 16"><path d="M3 1h7l3 3v11H3zm1.5 1.5v11h7V5H9V2.5z"/></svg>',
+ pin:'<svg class="ic" viewBox="0 0 16 16"><path d="M8 0a5.5 5.5 0 0 0-5.5 5.5C2.5 10 8 16 8 16s5.5-6 5.5-10.5A5.5 5.5 0 0 0 8 0zm0 3.3a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg>'};
+const flagLY=w=>`<svg class="flag" width="${w}" height="${w/2}" viewBox="0 0 48 24" role="img" aria-label="Libya"><rect width="48" height="6" fill="#e70013"/><rect y="6" width="48" height="12" fill="#000"/><rect y="18" width="48" height="6" fill="#239e46"/><circle cx="22.5" cy="12" r="4.2" fill="#fff"/><circle cx="23.6" cy="12" r="3.4" fill="#000"/><path d="m27 12 2.9-.95-1.8 2.45V10.5l1.8 2.45z" fill="#fff"/></svg>`;
+
+/* ---------- reference data ---------- */
+const VT=[['TS','Tourism Single','سياحة – سفرة واحدة','tourism'],['TM','Tourism Multiple','سياحة – متعددة السفرات','tourism'],['BS','Business Single','أعمال – سفرة واحدة','business'],['BM','Business Multiple','أعمال – متعددة السفرات','business'],['MS','Treatment Single','علاج – سفرة واحدة','treatment'],['MM','Treatment Multiple','علاج – متعددة السفرات','treatment'],['NBS','Non-Libyan Business Single','أعمال لغير الليبيين – سفرة واحدة','business'],['NBM','Non-Libyan Business Multiple','أعمال لغير الليبيين – متعددة','business'],['NMS','Non-Libyan Treatment Single','علاج لغير الليبيين – سفرة واحدة','treatment'],['NMM','Non-Libyan Treatment Multiple','علاج لغير الليبيين – متعددة','treatment'],['NTS','Non-Libyan Tourism Single','سياحة لغير الليبيين – سفرة واحدة','tourism'],['NTM','Non-Libyan Tourism Multiple','سياحة لغير الليبيين – متعددة','tourism'],['NDT','Non-Libyan Double Transit','عبور مزدوج لغير الليبيين','transit'],['DT','Double Transit','عبور مزدوج','transit'],['WS','Work Single','عمل – سفرة واحدة','work'],['SS','Study Single','دراسة – سفرة واحدة','study'],['ST','Single Transit','عبور – مرة واحدة','transit'],['NST','Non-Libyan Single Transit','عبور لغير الليبيين – مرة واحدة','transit'],['NWS','Non-Libyan Work Single','عمل لغير الليبيين – سفرة واحدة','work'],['NSS','Non-Libyan Study Single','دراسة لغير الليبيين – سفرة واحدة','study'],['FR','Family Reunion Visa','تأشيرة لمّ شمل الأسرة','family'],['SF','Seafarer Single','بحّار – سفرة واحدة','seafarer']];
+const VTS=VT.slice().sort((a,b)=>a[1].localeCompare(b[1]));
+const vt=id=>VT.find(v=>v[0]===id)||['','','','other'];
+const vtName=id=>tr(vt(id)[2],vt(id)[1]);
+const HAS_NL=['TS','TM','BS','BM','MS','MM','DT','ST','WS','SS'];
+const SHORT=['tourism','business','treatment','transit'];
+const OF=[{id:1,code:'TR',ar:'طرابلس',en:'Tripoli',vip:0},{id:5,code:'TR',ar:'طرابلس VIP',en:'Tripoli VIP',vip:1},{id:11,code:'MS',ar:'مصراتة',en:'Misurata',vip:0},{id:12,code:'MS',ar:'مصراتة VIP',en:'Misurata VIP',vip:1},{id:13,code:'BN',ar:'بنغازي',en:'Benghazi',vip:0},{id:14,code:'BN',ar:'بنغازي VIP',en:'Benghazi VIP',vip:1}];
+const off=id=>OF.find(o=>o.id===+id)||OF[0];
+const offName=o=>tr(o.ar,o.en);
+const cityOf=o=>({TR:['طرابلس','Tripoli'],MS:['مصراتة','Misurata'],BN:['بنغازي','Benghazi']})[o.code];
+const CTRY=[['AFGHANISTAN','AF'],['ALGERIA','DZ'],['BAHRAIN','BH'],['BANGLADESH','BD'],['CHAD','TD'],['CHINA','CN'],['EGYPT','EG'],['ERITREA','ER'],['ETHIOPIA','ET'],['GHANA','GH'],['INDIA','IN'],['INDONESIA','ID'],['IRAN','IR'],['IRAQ','IQ'],['JORDAN','JO'],['KENYA','KE'],['KUWAIT','KW'],['LEBANON','LB'],['LIBYA','LY'],['MALAYSIA','MY'],['MALI','ML'],['MAURITANIA','MR'],['MOROCCO','MA'],['NIGER','NE'],['NIGERIA','NG'],['OMAN','OM'],['PAKISTAN','PK'],['PALESTINE','PS'],['PHILIPPINES','PH'],['QATAR','QA'],['SAUDI ARABIA','SA'],['SENEGAL','SN'],['SOMALIA','SO'],['SOUTH SUDAN','SS'],['SRI LANKA','LK'],['SUDAN','SD'],['SYRIA','SY'],['TUNISIA','TN'],['UNITED ARAB EMIRATES','AE'],['YEMEN','YE']];
+const ctryName=c=>{const x=CTRY.find(k=>k[1]===c);return x?x[0]+' - ('+x[1]+')':c};
+const TDOC=[['Diplomatic Passport','جواز دبلوماسي'],['Identity Card','بطاقة هوية'],['Ordinary Passport','جواز سفر عادي'],['Others','أخرى'],['Refugee Travel Document','وثيقة سفر لاجئ']];
+const OCC=[['Agriculture','زراعة'],['Armed/Security Force','قوات مسلحة/أمن'],['Artist/Performer','فنان/مؤدٍ'],['Business','أعمال'],['Caregiver/Babysitter','رعاية/مربية'],['Construction','بناء'],['Culinary/Cookery','طهي'],['Driver/Lorry','سائق'],['Education/Training','تعليم/تدريب'],['Engineer','مهندس'],['Finance/Banking','مالية/مصارف'],['Government','قطاع حكومي'],['Health/Medical','صحة/طب'],['Information Technologies','تقنية معلومات'],['Legal Professional','قانوني'],['Other','أخرى'],['Press/Media','صحافة/إعلام'],['Professional Sportsperson','رياضي محترف'],['Religious Functionary','وظيفة دينية'],['Researcher/Scientist','باحث/عالم'],['Retired','متقاعد'],['Seafarer','بحّار'],['Self Employed','عمل حر'],['Service Sector','قطاع خدمات'],['Student/Trainee','طالب/متدرب'],['Tourism','سياحة'],['Unemployed','بلا عمل']];
+const REL={Father:['أب','Father'],Mother:['أم','Mother'],Wife:['زوجة','Wife'],Husband:['زوج','Husband'],Child:['ابن / ابنة','Child'],Brother:['أخ','Brother'],Sister:['أخت','Sister']};
+const relOpts=i=>i>=4?Object.keys(REL):['Father','Mother','Wife','Husband','Child'];
+const relName=r=>REL[r]?tr(REL[r][0],REL[r][1]):'';
+const FEES={s3:185,s6:205,mu:345,copy:1,sms:3,vip:70,exp:70,prime:70,cour:60};
+const FEE_N={s3:['تأشيرة سفرة واحدة – صلاحية 3 أشهر','Türkiye Single Entry Visa Fee - 3 Months Validity'],s6:['تأشيرة سفرة واحدة – صلاحية 6 أشهر','Türkiye Single Entry Visa Fee - 6 Months Validity'],mu:['تأشيرة متعددة السفرات','Türkiye Multiple Entry Visa Fee'],copy:['تصوير المستندات (للصفحة)','Photocopy Service per page'],sms:['خدمة إشعار SMS','SMS Notification Service'],vip:['باقة صالة VIP','VIP Lounge Package'],exp:['خدمة التأشيرة المستعجلة','Express Visa Service'],prime:['خدمة Prime Time','Prime Time Service'],cour:['خدمة البريد – بنغازي','Benghazi Courier Service']};
+const AST=[['استُلم الطلب في مكتب التقديم','Application received at the office'],['أُرسل إلى البعثة الدبلوماسية','Sent to the diplomatic mission'],['قيد التقييم لدى البعثة','Under evaluation by the mission'],['عاد الجواز إلى المكتب – جاهز للاستلام','Passport back at the office – ready for collection'],['تم تسليم الجواز','Passport delivered']];
+const DC={pass:['جواز سفر صالح 6 أشهر على الأقل بعد تاريخ المغادرة المقصود، وفيه صفحتان فارغتان','Passport valid at least 6 months past the intended departure date, with two blank pages'],photo:['صورة بيومترية بخلفية بيضاء، لا يزيد عمرها عن 6 أشهر','Biometric photo, white background, not older than 6 months'],form:['نموذج طلب التأشيرة موقّع','Signed visa application form'],fly:['حجز تذاكر الطيران','Flight reservation'],hotel:['حجز الفندق','Hotel reservation'],birth:['شهادة الميلاد','Birth certificate'],bank:['كشف حساب مصرفي لآخر 3 أشهر','Bank statement for the last three months'],job:['إفادة عمل (الاسم، رقم الجواز، الوظيفة، المرتب) أو إثبات ملكية شركة موثّق','Employer statement (name, passport no., role, salary) or notarised proof of company ownership'],ins:['تأمين صحي للسفر — يُستخرج في مركز التقديم ومشمول في السعر','Travel health insurance — issued at the centre, included in the price'],marr:['عقد الزواج ونسخة منه (عند التقدم مع الزوج أو الزوجة والأبناء)','Marriage certificate and a copy (when applying with spouse and children)'],cons:['موافقة موثّقة للقاصر دون 18 سنة إذا لم يتقدم أحد الوالدين','Notarised consent for minors under 18 if a parent is not applying'],last:['نسخة من آخر تأشيرة تركية (للتأشيرة المتعددة)','Copy of the last Turkish visa (multiple entry)'],invB:['دعوة من شركة تركية أو منظم معرض أو مؤتمر','Invitation from a Turkish company, fair or conference organiser'],hosp:['خطاب قبول من مستشفى تركي يذكر المرض والعلاج وبيانات المرافق','Acceptance letter from a Turkish hospital stating illness, treatment and companion details'],invF:['دعوة مع وثائق الداعي: إثبات السكن، كشف حساب أصلي مختوم، وإفادة عمل','Invitation with the inviter documents: proof of residence, original stamped bank statement, work statement'],seaC:['عقد البحّار الأصلي موقّع ومختوم من الشركة','Original seafarer contract, signed and stamped'],seaO:['خطاب OK to Board وخطاب ضمان','OK to Board and guarantee letter'],seaF:['نموذج طلب تأشيرة البحّار','Seafarer visa application form'],seaCert:['الشهادات الأصلية','Original certificates'],oTrav:['صفحات الجواز لسفرات سابقة','Passport pages from past trips'],oProp:['إثبات ملكية عقار في تركيا','Proof of property in Türkiye'],oInv:['دعوة من تركيا','Invitation from Türkiye'],oBiz:['تعاملات تجارية سابقة في تركيا','Past business arrangements in Türkiye']};
+function docsFor(visa,a){const cat=vt(visa)[3],multi=visa.endsWith('M');let req,cond=[],opt=[];
+ if(cat==='seafarer')req=['pass','photo','form','seaC','seaO','seaF','seaCert','hotel','birth','bank','job','ins'];
+ else{req=['pass','photo','form','fly','hotel','birth','bank','job','ins'];if(cat==='business')req.push('invB');if(cat==='treatment')req.push('hosp');if(cat==='family')req.push('invF')}
+ if(cat!=='treatment'){if(multi)req.push('last');const fam=a&&a.applicants.some(x=>x.rel==='Wife'||x.rel==='Husband');if(fam)req.push('marr');else cond.push('marr');cond.push('cons')}
+ if(cat==='business')opt=['oProp','oBiz'];else if(cat!=='treatment')opt=['oTrav','oProp','oInv'];
+ return {req,cond,opt}}
+function sheetDocs(v){const cat=vt(v)[3],mu=v.endsWith('M'),L=[];
+ L.push(mu?['جواز سفر صالح 15 شهراً على الأقل بعد تاريخ السفر، وفيه صفحتان فارغتان على الأقل','Passport valid for at least 15 months after the travel date, with at least two blank pages']:['جواز سفر صالح 9 أشهر على الأقل بعد تاريخ السفر، وفيه صفحتان فارغتان على الأقل','Passport valid for at least 9 months after the travel date, with at least two blank pages']);
+ L.push(['صورة بيومترية 60×50 ملم بخلفية بيضاء، لا يزيد عمرها عن 6 أشهر','Biometric photo 60mm x 50mm, white background, no older than 6 months'],['نموذج طلب التأشيرة موقّعاً (متاح في صفحة النماذج)','Signed visa application form (see Downloadable Forms)']);
+ if(cat==='seafarer')L.push(['عقد البحّار الأصلي موقّعاً ومختوماً من الشركة','Original seafarer contract, signed and stamped by the company'],['خطاب OK to Board وخطاب ضمان','OK to Board and guarantee letter'],['نموذج طلب تأشيرة البحّار والشهادات الأصلية','Seafarer visa form and original certificates']);else L.push(['تذاكر الطيران','Plane tickets']);
+ L.push(['حجوزات الفندق','Hotel reservations'],['مستندات مالية: كشف حساب لآخر 3 أشهر، وإفادة من جهة العمل (الاسم، رقم الجواز، الوظيفة، المرتب) أو إثبات ملكية شركة موثّق','Financial documents: bank statement for the last three months, plus an employer letter (name, passport no., role, salary) or notarised proof of company ownership'],['وثيقة تأمين صحي للسفر بتغطية 30.000€ للمرض أو الإصابة أو الوفاة','Travel health insurance with 30.000€ cover for illness, injury or death']);
+ if(cat==='business')L.push(['دعوة من شركة تركية أو منظم معرض أو مؤتمر','Invitation from a Turkish company, fair or conference organiser']);
+ if(cat==='treatment')L.push(['خطاب قبول من مستشفى تركي يذكر المرض والعلاج وبيانات المرافق','Acceptance letter from a Turkish hospital stating the illness, treatment and companion details']);
+ if(cat==='family')L.push(['دعوة مع وثائق الداعي: إثبات السكن، كشف حساب مختوم، وإفادة عمل','Invitation with the inviter documents: proof of residence, stamped bank statement, work statement']);
+ if(mu)L.push(['نسخة من آخر تأشيرة تركية','Copy of the last Turkish visa']);
+ if(cat!=='treatment')L.push(['عند التقدم مع الزوج/الزوجة والأبناء: عقد الزواج ونسخة منه، وموافقة موثّقة من الوالد غير المتقدم للأبناء دون 18 سنة','If applying with spouse and children: marriage certificate and a copy, plus notarised consent of the non-applying parent for children under 18']);
+ L.push(['إن سافرت سابقاً: نسخ الصفحات المعنية من الجواز القديم والجديد','If you travelled abroad before: copies of the relevant pages of the old and new passports'],['أي ملكية عقارية في تركيا، إن وُجدت','Any property ownership in Türkiye, if any'],['دعوة من تركيا، إن وُجدت','Invitation from Türkiye, if any']);
+ return L}
+
+/* ---------- storage + demo data ---------- */
+function mkRef(o,date,time){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let r='';for(let i=0;i<5;i++)r+=ch[Math.floor(Math.random()*ch.length)];return 'LY'+o.code+date.replace(/-/g,'')+String(time||'0000').replace(':','')+r}
+function seed(lang){
+ const t=today();
+ const P=(passport,name,surname,gender,dob,pob,marital,father,mother,occ,pid,pexp)=>({passport,name,surname,gender,dob,pob,marital,father,mother,occ,pip:pob,pid,pexp,rel:'',doc:'Ordinary Passport'});
+ const A=(id,office,visa,offs,time,status,ap,mail,mob)=>{const date=ymd(workDay(t,offs)),c=cityOf(off(office))[1].toUpperCase();return {id,ref:mkRef(off(office),date,time),office,visa,nat:'LY',date,offs,time,status,used:false,src:'demo',created:Date.now()-3*864e5,email:mail,mobile:mob,contact:{addr:'LIBYA - '+c,city:c,zip:'00218',dep:ymd(addD(pd(date),20)),ret:ymd(addD(pd(date),30))},applicants:[ap]}};
+ const App=(ref,passport,name,surname,visa,office,st,days)=>{const ts=[];for(let i=0;i<=st;i++)ts[i]=Date.now()-(days-i*2)*864e5;return {ref,passport,name,surname,visa,office,st,ts,src:'demo'}};
+ return {v:2,lang:lang||'en',booked:{},done:{},scen:null,best:0,receipts:[],
+  appts:[A('996257',1,'TS',3,'10:30','active',P('LY7845210','AHMED','SALEM','M','1987-06-02','TRIPOLI','M','SALEM','AISHA','Engineer','2024-01-16','2030-01-15'),'ahmed.salem@example.com','+218912345678'),
+   A('996263',5,'TM',4,'09:15','active',P('LY6610482','NOURI','HAMZA','M','1984-11-20','TRIPOLI','M','HAMZA','ZAINAB','Business','2025-03-02','2031-03-01'),'nouri.h@example.com','+218925550101'),
+   A('996204',1,'TS',5,'11:00','cancelled',P('LY9031177','SARA','MANSOUR','F','1995-04-30','TRIPOLI','S','MANSOUR','HUDA','Education/Training','2023-01-21','2029-01-20'),'sara.m@example.com','+218927770011'),
+   A('996198',13,'MS',-4,'11:00','active',P('LY2207719','KHALED','ALI','M','1990-09-09','BENGHAZI','M','ALI','SALMA','Government','2022-12-13','2028-12-12'),'k.ali@example.com','+218913330044')],
+  apps:[App('TR2611-0457','LY4471902','YOUSEF','KAMAL','TS',1,2,9),App('TR2611-0391','LY3365018','MARIAM','SAAD','MM',5,3,12),App('TR2611-0322','LY1189450','OMAR','FARAJ','BS',11,4,18)]};
+}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||S.v!==2)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+for(const a of S.appts){if(a.src==='demo'&&a.offs>0&&!a.used&&pd(a.date)<=today()){a.date=ymd(workDay(today(),a.offs));a.ref=mkRef(off(a.office),a.date,a.time)}}
+save();
+
+/* ---------- helpers ---------- */
+const gA=id=>S.appts.find(a=>a.id===id);
+const gP=r=>S.apps.find(a=>a.ref===r);
+const stOf=a=>a.status==='cancelled'?'cancelled':(a.status==='expired'||(!a.used&&pd(a.date)<today()))?'expired':'active';
+const activeFor=p=>S.appts.some(a=>!a.used&&stOf(a)==='active'&&a.applicants.some(x=>x.passport===p));
+function newId(){let id;do{id=String(990000+Math.floor(Math.random()*9999))}while(gA(id));return id}
+function avail(oid,s){const d=pd(s),t=today();if(d<=t||d>addD(t,75)||isClosed(d))return -1;const h=hsh(s+'|'+oid);if(h%9===0)return 0;const base=off(oid).vip?8+h%40:110+h%41;return Math.max(0,base-(S.booked[oid+'|'+s]||0))}
+function slots(oid,s){const r=[];for(let m=9*60;m<=13*60+45;m+=15){const t=pad(m/60|0)+':'+pad(m%60);let n=hsh(s+t+oid)%16-(S.booked[oid+'|'+s+'|'+t]||0);if(n>0)r.push([t,n])}return r}
+function normMob(s){let d=String(s).replace(/\D/g,'');if(d.startsWith('00218'))d=d.slice(5);else if(d.startsWith('218'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);return /^9[1-6]\d{7}$/.test(d)?'+218'+d:''}
+function barcode(txt){let x=0,b='';for(const ch of '*'+txt+'*'){const c=ch.charCodeAt(0)*7+3;for(let k=0;k<7;k++){const w=(c>>k)&1?3:1.3;if(k%2===0)b+=`<rect x="${x.toFixed(1)}" y="0" width="${w}" height="58"/>`;x+=w+1.1}x+=2}return `<svg class="bc" viewBox="0 0 ${x.toFixed(1)} 58" preserveAspectRatio="none" role="img" aria-label="barcode">${b}</svg>`}
+let tmo;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tmo);tmo=setTimeout(()=>t.classList.remove('on'),3800)}
+function collect(scope,obj){$$('[data-'+scope+']').forEach(el=>{if(el.type==='radio'&&!el.checked)return;const[k,i]=el.dataset[scope].split('.');const v=el.type==='checkbox'?el.checked:el.value;if(i!==undefined){(obj[k]=Array.isArray(obj[k])?obj[k]:[])[+i]=v}else obj[k]=v})}
+const top=()=>window.scrollTo(0,0);
+const alertList=(cls,arr)=>arr&&arr.length?`<div class="alert ${cls}" role="alert"><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+const HV={};
+function hv(k){return `<div class="hv ${HV[k]?'ok':''}" data-hv="${k}" role="status"><span class="hvl"><i></i><span>${HV[k]?'Success!':'Verifying...'}</span></span><small>${tr('تحقق أمني','Security check')}<br>${tr('(محاكاة)','(simulated)')}</small></div>`}
+function armHV(){$$('.hv:not(.ok)').forEach(el=>{const k=el.dataset.hv;setTimeout(()=>{HV[k]=true;if(el.isConnected){el.classList.add('ok');el.querySelector('.hvl span').textContent='Success!'}},1000+Math.random()*700)})}
+const opt=(v,label,sel)=>`<option value="${esc(v)}" ${sel===v?'selected':''}>${esc(label)}</option>`;
+const fr=(label,ctl)=>`<div class="frow"><label>${label}</label><div>${ctl}</div></div>`;
+
+/* ---------- portal (info site) ---------- */
+let menu=null,docTab='TS';
+const MENUS={vi:[['#how',['كيفية التقديم على التأشيرة','How to Apply for Visa']],['#docs',['الوثائق المطلوبة','Required Documents']],['#forms',['النماذج القابلة للتنزيل','Downloadable Forms']],['#services',['الخدمات الإضافية','Additional Services']]],gi:[['!',['العطل الرسمية','Public Holidays']],['#charges',['رسوم التأشيرة والخدمات','Visa and Service Charges']],['!',['الأخبار والإشعارات','News and Notifications']],['!',['سياسة الأمان والخصوصية','Security and Privacy Policy']]],os:[['#book',['حجز موعد','Create an Appointment']],['#application-status',['حالة الطلب بعد التقديم','Post-Application Status']],['#appointment-status',['حالة الموعد','Appointment Status']]]};
+function headA(r){const M=[['vi',tr('معلومات التأشيرة','Visa Information')],['gi',tr('معلومات عامة','General Information')],['os',tr('الخدمات الإلكترونية','Online Services')]];
+ return `<div class="atop"><div class="container"><span>${tr('مكاتب: طرابلس · مصراتة · بنغازي (بيانات تدريبية)','Offices: Tripoli · Misurata · Benghazi (training data)')}</span><span><a href="#faq">FAQ</a><button data-a="lang">${S.lang==='ar'?'English':'العربية'}</button></span></div></div>
+ <div class="ahd"><div class="container"><a class="logo big" href="#home"><i>VT</i><span>VISA<br>TRAINER</span></a>
+ <div class="ainfo"><div>${ICO.pin} <b>${tr('عناوين المكاتب','Office Address')}</b>${tr('مكتب طرابلس · مكتب مصراتة · مكتب بنغازي — عناوين تدريبية','Tripoli Office · Misurata Office · Benghazi Office — training addresses')}</div><div>${ICO.clock} <b>${tr('ساعات التقديم','Application Hours')}</b>${tr('الأحد–الخميس: 8:45 – 14:00','Sun-Thu: 8:45 - 14:00')}</div><div>${ICO.clock} <b>${tr('ساعات استلام الجوازات','Passport Collection Hours')}</b>${tr('الأحد–الخميس: 09:00 – 15:30','Sun-Thu: 09.00 - 15.30')}</div></div></div></div>
+ <nav class="anav"><div class="container"><a href="#home" class="${r==='home'?'on':''}">${tr('الرئيسية','Home')}</a>${M.map(([k,n])=>`<button data-a="menu" data-v="${k}" class="${menu===k?'on':''}" aria-expanded="${menu===k}">${n} ▾</button>`).join('')}<a href="#faq" class="${r==='faq'?'on':''}">FAQ</a><a href="#contact" class="${r==='contact'?'on':''}">${tr('اتصل بنا','Contact')}</a></div></nav>
+ ${menu?`<div class="ddp"><div class="container">${MENUS[menu].map(([h,n])=>h==='!'?`<button data-a="na">${tr(n[0],n[1])}</button>`:`<a href="${h}">${tr(n[0],n[1])}</a>`).join('')}</div></div>`:''}`}
+function footA(){return `<footer class="afoot"><div class="container"><div><b>VISA TRAINER</b>${tr('نسخة تدريبية لنظام مواعيد التأشيرة التركية في ليبيا. ليست موقعاً رسمياً.','Training copy of the Türkiye visa appointment system in Libya. Not an official site.')}</div><div><b>${tr('أوقات العمل','Opening Hours')}</b>${tr('التقديم: الأحد–الخميس 8:45 – 14:00','Applications: Sun–Thu 8:45 – 14:00')}<br>${tr('الاستلام: الأحد–الخميس 09:00 – 15:30','Collection: Sun–Thu 09:00 – 15:30')}<br>${tr('مغلق الجمعة والسبت','Closed Friday and Saturday')}</div><div><b>${tr('روابط','Links')}</b><a href="#book" style="color:#fff">${tr('حجز موعد','Create an Appointment')}</a><br><a href="#appointment-status" style="color:#fff">${tr('حالة الموعد','Appointment Status')}</a></div></div></footer>`}
+const pband=(t,crumb)=>`<div class="pband"><div class="container"><h1>${t}</h1><span class="crumb">${tr('الرئيسية','Home')} / ${crumb}</span></div></div>`;
+const ART={doc:`<svg viewBox="0 0 320 210"><rect width="320" height="210" fill="#74dfa4"/><rect x="104" y="18" width="112" height="170" rx="4" fill="#fff" stroke="#3b3b3b" stroke-width="3"/><rect x="138" y="10" width="44" height="16" rx="3" fill="#9a9a9a"/>${[56,86,116,146].map(y=>`<circle cx="128" cy="${y}" r="9" fill="#3ccf7a"/><path d="m123 ${y} 4 4 7-8" stroke="#fff" stroke-width="3" fill="none"/><rect x="146" y="${y-4}" width="56" height="7" rx="3" fill="#9aa"/>`).join('')}<path d="M150 160 238 128" stroke="#222" stroke-width="7" stroke-linecap="round"/><ellipse cx="236" cy="150" rx="26" ry="18" fill="#f2b591"/></svg>`,
+ cal:`<svg viewBox="0 0 320 210"><rect width="320" height="210" fill="#74dfa4"/><rect x="70" y="30" width="180" height="160" rx="12" fill="#222"/><rect x="80" y="52" width="160" height="128" rx="6" fill="#f4f4f4"/>${[0,1,2,3,4,5].map(k=>`<rect x="${92+k*26}" y="22" width="8" height="22" rx="3" fill="#bbb"/>`).join('')}${Array.from({length:30},(_,k)=>{const c=k%6,r=k/6|0;const red=(c>=4&&r<4)||k===22;return `<rect x="${90+c*24}" y="${62+r*22}" width="16" height="14" rx="2" fill="${red?'#ff2e63':'#b8c4cc'}"/>`}).join('')}<path d="M170 170 256 120" stroke="#222" stroke-width="7" stroke-linecap="round"/><ellipse cx="262" cy="150" rx="26" ry="18" fill="#f2b591"/></svg>`,
+ pass:`<svg viewBox="0 0 320 210"><rect width="320" height="210" fill="#7fb5ad"/><path d="M190 30 300 140v70H190z" fill="#6aa198"/><rect x="104" y="14" width="96" height="120" rx="6" fill="#f2a52b"/><rect x="118" y="20" width="96" height="120" rx="6" fill="#fff"/><rect x="96" y="36" width="104" height="150" rx="6" fill="#2a4a6b"/><text x="148" y="80" fill="#e9eef3" font-family="Arial" font-size="15" text-anchor="middle">PASSPORT</text><circle cx="148" cy="128" r="22" fill="none" stroke="#e9eef3" stroke-width="3"/><path d="M126 128h44M148 106v44M134 112q14 16 0 32M162 112q-14 16 0 32" stroke="#e9eef3" stroke-width="2.5" fill="none"/></svg>`};
+function vHome(){
+ const C=[['#docs','doc',tr('الوثائق المطلوبة','Required Documents'),ICO.doc],['#book','cal',tr('حجز موعد','Create an Appointment'),ICO.clock],['#application-status','pass',tr('حالة الطلب بعد التقديم','Post-Application Status'),ICO.book]];
+ return `<section class="hero"><div class="container"><small>${tr('مرحباً بك في المحاكي','Welcome to Visa Trainer')}</small><div class="ln"></div><h1>${tr('نسخة تدريبية لمكتب طلبات التأشيرة إلى تركيا في ليبيا','Training copy of the visa application office for Türkiye in Libya')}</h1>
+ <div class="cards3">${C.map(c=>`<a class="c3" href="${c[0]}">${ART[c[1]]}<span><i>${c[3]}</i>${c[2]}<em>›</em></span></a>`).join('')}</div></div></section>
+ <section class="spec"><div class="container"><h2>${tr('نقدّم بعض الخدمات الخاصة لتسهيل طلب التأشيرة.','We are offering some special services to make your visa application easier.')}</h2><div class="gg">
+ ${[['VIP',tr('باقة صالة VIP','VIP Lounge Package'),tr('صالة مريحة لتقديم الطلب — 70 دولاراً للشخص.','A comfortable lounge for your application — 70 USD per person.')],['EXP',tr('باقة التأشيرة المستعجلة','Express Visa Package'),tr('للسفر العاجل — 70 دولاراً.','For urgent travel — 70 USD.')],['SMS',tr('خدمة إشعار SMS','SMS Notification Service'),tr('رسالة عند جاهزية الجواز — 3 دولارات.','A message when your passport is ready — 3 USD.')]].map(s=>`<div class="it"><i>${s[0]}</i><div><b>${s[1]}</b>${s[2]}</div></div>`).join('')}</div></div></section>`}
+function vHow(){const st=[['تحقق من الوثائق المطلوبة لغرض زيارتك.','Check the required documents for your purpose of visit.'],['نزّل النماذج التي تحتاج تعبئة من صفحة النماذج.','Download any forms you need to fill in from Downloadable Forms.'],['اجمع كل الوثائق اللازمة.','Gather all the necessary documents.'],['احجز موعداً إلكترونياً في أقرب مكتب إليك.','Create an online appointment at the office nearest to you.'],['إذا تعذّر الحجز إلكترونياً، اتصل بالمكتب أو راسله ببياناتك.','If you cannot book online, call or email the office with your details.'],['اقرأ تعليمات الأمن واستعد لشروط الدخول إلى المكتب.','Read the security regulations and prepare for the office conditions.'],['احضر شخصياً في ساعات التقديم: الأحد – الخميس 08:45 – 14:00.','Apply in person during application hours: Sun – Thu 08:45 – 14:00.'],['تابع طلبك بعد التقديم من صفحة حالة الطلب.','Track your application on the Post-Application Status page.'],['استلم جوازك: الأحد – الخميس 09:00 – 15:30.','Collect your passport: Sun – Thu 09:00 – 15:30.']];
+ return pband(tr('كيفية التقديم على التأشيرة','How to apply for a visa'),tr('معلومات التأشيرة','Visa Information'))+`<div class="container apage"><h3>${tr('كيف أقدّم على التأشيرة؟','How to Apply for a Visa?')}</h3><ol>${st.map(s=>`<li style="margin-bottom:6px">${tr(s[0],s[1])}</li>`).join('')}</ol></div>`}
+function vDocs(){const C=[['TS',tr('تأشيرة سياحية','Tourist Visa')],['BS',tr('تأشيرة أعمال / تجارة','Business / Trade Visa')],['MS',tr('تأشيرة علاج / صحة','Treatment / Health Visa')],['FR',tr('تأشيرة لمّ شمل الأسرة','Family Reunion Visa')],['SF',tr('تأشيرة بحّار','Seafarer Single')]];
+ const d=docsFor(docTab,null);if(docTab!=='MS'&&!d.req.includes('last'))d.cond.unshift('last');
+ const L=arr=>`<ul>${arr.map(k=>`<li>${tr(DC[k][0],DC[k][1])}</li>`).join('')}</ul>`;
+ return pband(tr('الوثائق المطلوبة','Required documents'),tr('معلومات التأشيرة','Visa Information'))+`<div class="container apage"><div class="side"><div class="sidel">${C.map(c=>`<button data-a="doctab" data-v="${c[0]}" class="${docTab===c[0]?'on':''}">${c[1]}</button>`).join('')}</div><div><h3>${esc(C.find(c=>c[0]===docTab)[1])}</h3><b>${tr('إلزامية','Required')}</b>${L(d.req)}${d.cond.length?`<b>${tr('حسب الحالة','When applicable')}</b>${L(d.cond)}`:''}${d.opt.length?`<b>${tr('وثائق قد تقوّي الطلب','Documents that may improve the application')}</b>${L(d.opt)}`:''}<p>${tr('للبعثة الدبلوماسية حق طلب معلومات أو وثائق إضافية.','The Diplomatic Mission has the right to request additional information and/or documents.')}</p></div></div></div>`}
+function vForms(){return pband(tr('النماذج القابلة للتنزيل','Downloadable forms'),tr('معلومات التأشيرة','Visa Information'))+`<div class="container apage"><p>${tr('نموذج طلب التأشيرة إلزامي لكل الطلبات، ويُعبّأ ويوقّعه المتقدم. للقاصر يوقّع أحد الوالدين.','The visa application form is mandatory for all applications and must be filled in and signed by the applicant; for a minor, one of the parents signs.')}</p><p><a href="#forms" data-a="na">Visa Application Form.pdf</a></p><p>${tr('إذا أردت استلام جوازك عبر مفوّض، نزّل نموذج التفويض ووقّعه أنت والمفوّض.','To collect your passport through a representative, download the consent form; both of you sign it.')}</p><p><a href="#forms" data-a="na">Passport Collection Consent Letter.pdf</a></p></div>`}
+function vServices(){const R=[['vip','تعبئة النموذج، إشعار SMS، تصوير المستندات','Form filling, SMS notification, photocopies'],['exp','للسفر العاجل — التفاصيل من المكتب','For urgent travel — details from the office'],['sms','رسالة عند جاهزية الجواز للاستلام','Alert when your passport is ready'],['copy','نسخ المستندات التي تُقبل مع الأصل','Copies of documents accepted with originals'],['prime','—','—'],['cour','لمكتب بنغازي','Benghazi office']];
+ return pband(tr('الخدمات الإضافية','Additional services'),tr('معلومات التأشيرة','Visa Information'))+`<div class="container apage"><table class="stack"><thead><tr><th>${tr('الخدمة','Service')}</th><th>${tr('تشمل','Includes')}</th><th class="n">${tr('السعر','Price')}</th></tr></thead><tbody>${R.map(r=>`<tr><td>${tr(FEE_N[r[0]][0],FEE_N[r[0]][1])}</td><td>${tr(r[1],r[2])}</td><td class="n">${FEES[r[0]]} USD</td></tr>`).join('')}</tbody></table></div>`}
+function vCharges(){return pband(tr('رسوم التأشيرة والخدمات','Visa and service charges'),tr('معلومات عامة','General Information'))+`<div class="container apage"><table class="ftbl"><thead><tr><th>${tr('الخدمة','Service')}</th><th class="n">${tr('الرسوم','Fee')}</th></tr></thead><tbody>${['s3','s6','mu','copy','sms','vip','exp','prime'].map(k=>`<tr><td>${tr(FEE_N[k][0],FEE_N[k][1])}</td><td class="n">${FEES[k]} USD</td></tr>`).join('')}<tr><td>${tr('خدمة Visa On Point *','Visa On Point Service *')}</td><td class="n">300 USD</td></tr><tr><td>${tr(FEE_N.cour[0],FEE_N.cour[1])}</td><td class="n">60 USD</td></tr></tbody></table>
+ <p style="margin-top:14px"><b>${tr('ملاحظة: الليبيون بعمر 16 سنة فأقل و45 سنة فأكثر معفون من التأشيرة قصيرة المدة.','Note: Libyan citizens aged 16 or lower and 45 or higher are exempt from short term visa.')}</b></p><p class="small">${tr('* الخدمة غير متاحة حالياً. كل الرسوم تُحسب لكل طلب ولا تُسترد. صفحة الأسئلة الشائعة تذكر سن 55 بدل 45 — تأكد من المكتب.','* Not available right now. All fees are per application and non-refundable. The FAQ page mentions 55 instead of 45 — check with the office.')}</p></div>`}
+function vFaq(){const F=[['هل الموعد إلزامي؟','Do I have to make an appointment?','نعم، يجب حجز موعد إلكتروني مع المكتب المعتمد.','Yes, an online appointment with the designated office is required.'],['هل توجد مقابلة؟','Will there be an interview?','فقط إذا طلبتها البعثة الدبلوماسية.','Only if the diplomatic mission requires one.'],['متى تصدر التأشيرة؟','When will I get my visa?','عادة خلال 8 أيام تقريباً، وقد تصل إلى 45 يوماً.','Usually about 8 days, up to 45 days in some cases.'],['كيف أستلم جوازي؟','How do I get my passport back?','شخصياً في ساعات الاستلام، أو عبر مفوّض بخطاب تفويض مكتوب.','In person during collection hours, or through a representative with a written authorisation.'],['هل تُسترد الرسوم عند الرفض؟','Are fees refunded after refusal?','لا، رسوم التأشيرة والخدمة غير مستردة.','No, visa and service fees are non-refundable.'],['ما هي مخالفة التأشيرة؟','What is a visa violation?','البقاء بعد انتهاء صلاحيتها أو استخدامها لغرض غير المذكور، مثل العمل بتأشيرة سياحية.','Staying beyond validity, or using it for another purpose such as working on a tourist visa.']];
+ return pband('FAQ',tr('الأسئلة الشائعة','FAQ'))+`<div class="container apage">${F.map(f=>`<details class="card" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:600">${tr(f[0],f[1])}</summary><p style="margin:8px 0 0">${tr(f[2],f[3])}</p></details>`).join('')}</div>`}
+function vContact(){return pband(tr('اتصل بنا','Contact'),tr('اتصل بنا','Contact'))+`<div class="container apage"><div class="grid2">${['TR','MS','BN'].map(c=>{const o=OF.find(x=>x.code===c);return `<div class="card"><b>${tr('مكتب '+cityOf(o)[0],cityOf(o)[1]+' Office')}</b><p class="small mut" style="margin:6px 0 0">${tr('العنوان والهاتف في هذا المحاكي تدريبيان.','Address and phone are training placeholders in this simulator.')}</p></div>`}).join('')}</div></div>`}
+
+/* ---------- appointment system ---------- */
+function headB(){return `<header class="bnav"><div class="container"><a class="logo" href="#book"><i>VT</i><span>VISA<br>TRAINER</span></a><div class="bnav-r"><a href="#appointment-status">${tr('حالة الموعد','Appointment Status')}</a><a href="#application-status">${tr('حالة الطلب','Application Status')}</a><a class="btn g s" href="#home">${tr('الرئيسية','Home')}</a><button class="btn os s" data-a="lang">${S.lang==='ar'?'عربى':'English'} ▾</button></div></div></header>`}
+const footB=()=>`<div class="bfoot">© 2026 Visa Trainer. ${tr('نسخة تدريبية.','Training copy.')}</div>`;
+const newB=()=>({office:null,step:'disc',agreed:false,m:0,date:'',count:'',pp:[],rel:[],email:'',mobile:'',mob:'',mobErr:false,sms:'',smsAt:0,smsFor:'',smsIn:'',smsShow:true,slot:'',visa:'',nat:'',doc:[],nm:[],sn:[],gen:[],dob:[],pob:[],mar:[],fa:[],mo:[],occ:[],pip:[],pid:[],pexp:[],addr:'',city:'',zip:'',dep:'',ret:'',agree:false,err:[],warn:[],ackKey:'',done:null});
+let B=newB();
+function vBook(){
+ if(B.done)return vDone(gA(B.done));
+ if(!B.office){const pair=[[1,5],[11,12],[13,14]];
+  const cell=o=>o.vip?`<button class="ofc" data-a="office" data-v="${o.id}">${ICO.user}<span class="city">${esc(offName(o))}</span><span class="ap">${tr('موعد VIP','VIP Appointment')}</span><small>${tr('أنت تحجز في صالة VIP؛ بإكمال الحجز تُعتبر موافقاً على دفع رسوم استخدام الصالة 70 دولاراً للشخص، إضافة إلى رسوم التأشيرة.','You are making a reservation for the VIP lounge; by completing the process you agree to pay the lounge usage fee of 70 USD per person, in addition to the visa fees.')}</small><small>${tr('مواعيد صالة VIP (الرسوم: 70 USD للشخص)','VIP Lounge Appointments ( Fee : 70 USD per person )')}</small></button>`:`<button class="ofc" data-a="office" data-v="${o.id}">${ICO.user}<span class="city">${esc(offName(o))}</span><span class="ap">${tr('موعد','Appointment')}</span><small>${tr('موعد عادي','مواعيد')}</small></button>`;
+  return `<div class="container bk"><h2 class="ctr">${tr('موعد لـ ليبيا','Appointment for LIBYA')}</h2>${flagLY(120)}<div class="ofgrid">${pair.map(p=>cell(off(p[0]))+cell(off(p[1]))).join('')}</div></div>`}
+ const o=off(B.office);
+ if(B.step==='sms')return `<div class="container bk">${smsView()}</div>`;
+ if(B.step==='form')return `<div class="container bk">${formView()}</div>`;
+ const P=[['disc',tr('إخلاء المسؤولية','Disclaimer'),true],['date',tr('اختيار التاريخ','Pick a date'),B.agreed],['app',tr('المتقدمون','Applicants'),!!B.date]];
+ let b='';
+ if(B.step==='disc')b=`<div class="disc"><b>${tr('يرجى قراءة المعلومات التالية بعناية','Please read the following information carefully')}</b><ul><li>${tr('تأكد من تعبئة بيانات جوازك كاملة. المواعيد المحجوزة ببيانات خاطئة أو ناقصة تُلغى.','Please ensure you have filled out your passport information fully. Appointments made with incorrect or incomplete information will be canceled.')}</li><li>${tr('احضر إلى مكتب التأشيرات قبل موعدك بـ 15 دقيقة. أي تأخير قد يؤدي إلى إلغاء موعدك.','Please arrive at the visa office 15 minutes before your appointment. Any delays may result in the cancellation of your appointment.')}</li><li>${tr('تُقبل رسوم التأشيرة بالدولار الأمريكي نقداً فقط.','Visa fees are accepted only in U.S. Dollars and in cash.')}</li></ul><button class="btn teal" data-a="agree">${tr('أقرّ بأنني قرأت المعلومات وفهمتها','I hereby confirm that I have read and understand the information')}</button></div>`;
+ if(B.step==='date')b=dateList();
+ if(B.step==='app')b=appView();
+ return `<div class="container bk"><div class="flow"><div class="pills" role="tablist">${P.map(p=>`<button role="tab" data-a="pill" data-v="${p[0]}" class="${B.step===p[0]?'on':''}" ${p[2]?'':'disabled'} aria-selected="${B.step===p[0]}">${p[1]}</button>`).join('')}</div><section><h3 class="otitle">${esc(offName(o))}</h3>${alertList('e',B.err)}${b}</section></div></div>`}
+function dateList(){const t=today(),m0=new Date(t.getFullYear(),t.getMonth()+B.m,1),days=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();
+ const mn=d=>(S.lang==='ar'?MAR:MEN)[d.getMonth()]+' '+d.getFullYear(),prev=new Date(m0.getFullYear(),m0.getMonth()-1,1),nx=new Date(m0.getFullYear(),m0.getMonth()+1,1);
+ let rows='';for(let d=1;d<=days;d++){const dt=new Date(m0.getFullYear(),m0.getMonth(),d),s=ymd(dt),a=avail(B.office,s);const cls=dt<t?'past':+dt===+t?'today':'';
+  rows+=`<button class="drow ${cls}" data-a="day" data-v="${s}" ${a>0?'':'disabled'}><span class="dd">${esc(dLong(s))}</span><span class="da">${a>0?`${tr('متاح','Available')} ${ICO.user} ${a}`:''}</span></button>`}
+ return `<div class="calhd"><span>${B.m>0?`<a data-a="cal" data-v="-1" role="button">« ${esc(mn(prev))}</a>`:''}</span><h4>${esc(mn(m0))}</h4><span class="nx">${B.m<2?`<a data-a="cal" data-v="1" role="button">${esc(mn(nx))} »</a>`:''}</span></div><div class="dlist">${rows}</div>`}
+function appView(){const n=+B.count||0,a=avail(B.office,B.date);let pp='';
+ for(let i=0;i<n;i++)pp+=fr(i===0?tr('رقم الجواز','Passport No'):'',`<div class="ig"><span class="igp">${tr('المتقدم','Applicant')} ${i+1}</span><input class="up" style="text-align:center" data-m="pp.${i}" value="${esc(B.pp[i]||'')}" autocomplete="off" spellcheck="false"></div>${i>0?`<select style="margin-top:6px" data-m="rel.${i}" aria-label="relationship"><option value="">${tr('صلة القرابة — اختر','Relationship — Choose')}</option>${relOpts(i).map(r=>opt(r,relName(r),B.rel[i])).join('')}</select>`:''}`);
+ return fr(tr('التوفر','Availability'),`<div class="two"><div class="ig ro"><span class="igp">${ICO.cal}</span><input readonly value="${dDot(B.date)}"></div><div class="ig ro"><span class="igp">${ICO.user}</span><input readonly value="${a}"></div></div>`)
+ +fr(tr('عدد المتقدمين','Number of Applicant'),`<select data-m="count" data-re="1">${opt('',tr('اختر','Choose'),String(B.count))}${[1,2,3,4,5,6,7,8].map(k=>opt(String(k),String(k),String(B.count))).join('')}</select>`)
+ +pp+(n>1?fr('',`<div class="alert w" style="margin:0">${tr('تنبيه! تأكد من إحضار جميع الوثائق الداعمة لصلة القرابة.','Attention! Please have all supporting documents for the relationship.')}</div>`):'')
+ +fr(tr('البريد الإلكتروني','Email'),`<input type="email" data-m="email" value="${esc(B.email)}" autocomplete="off">`)
+ +fr('',`<div class="alert i" style="margin:0"><b>${tr('تنبيه!','Attention!')}</b><br>${tr('ستصلك رسالة SMS لتأكيد رقم جوالك.','You will receive SMS to confirm your mobile phone number.')}</div>`)
+ +fr(tr('الجوال','Mobile'),`<div class="row" style="flex-wrap:nowrap"><div class="ig" style="flex:1;max-width:260px"><span class="igp" dir="ltr">${flagLY(22).replace('class="flag"','')} +218</span><input type="tel" dir="ltr" data-m="mobile" value="${esc(B.mobile)}" placeholder="091-2345678"></div>${B.mobErr?`<span class="inv">${tr('رقم هاتف غير صحيح','Invalid phone number')}</span>`:''}</div>`)
+ +fr('',hv('app'))+fr('',`<button class="btn" data-a="next">${tr('الخطوة التالية','Next Step')}</button>`)}
+function smsView(){const exp=Date.now()-B.smsAt>300000;
+ return `${B.smsShow?`<div class="smsn" dir="ltr" role="note"><div><span style="opacity:.75">${tr('رسالة على جوال العميل (محاكاة)','SMS on the client phone (simulated)')}</span><div>Visa appointment verification code:</div><b>${esc(B.sms)}</b></div><button data-a="smsHide" aria-label="close">✕</button></div>`:''}${alertList('e',B.err)}
+ ${fr(tr('البريد الإلكتروني','Email'),`<div class="ig ro"><span class="igp">${ICO.mail}</span><input readonly style="text-align:start" value="${esc(B.email)}"></div>`)}
+ ${fr(tr('الجوال','Mobile'),`<div class="ig ro"><span class="igp">${ICO.phone}</span><input readonly dir="ltr" style="text-align:start" value="${esc(B.mob)}"></div>`)}
+ ${fr(tr('الوقت','Time'),`<div class="ig ro"><span class="igp">${ICO.clock}</span><input readonly style="text-align:start" value="${tDot(B.smsAt)}"></div>`)}
+ ${fr('',`<div class="alert i" style="margin:0 0 12px">${tr('أرسلنا رسالة SMS إلى','We sent an SMS to')} <b dir="ltr">${esc(B.mob)}</b> ${tr('لتأكيد رقم هاتفك.','in order to confirm your phone number.')}</div><p class="small" style="margin:0">${tr('أدخل الرمز المكوّن من ستة أرقام الذي أرسلناه إلى هاتفك.','Please enter six character code we sent to your phone number.')}</p><p class="cd ${exp?'inv':''}" id="cd">${exp?'00:00':'05:00'}</p>`)}
+ ${fr(tr('تأكيد الجوال','Mobile Confirmation'),`<div class="ig"><span class="igp">SMS Code</span><input dir="ltr" data-m="smsIn" value="${esc(B.smsIn)}" placeholder="______" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></div>`)}
+ ${fr('',`<div class="row"><button class="btn" data-a="next">${tr('الخطوة التالية','Next Step')}</button>${exp?`<button class="btn g" data-a="resend">${tr('إرسال رمز جديد','Send a new code')}</button>`:''}</div>`)}`}
+function formView(){const n=+B.count,sl=slots(B.office,B.date);let ap='';
+ for(let i=0;i<n;i++){const p=B.pp[i];
+  ap+=`<div class="sect"><h3>${ICO.book}<span dir="ltr">${esc(p)}</span></h3>${i?`<p class="ctr small">${tr('صلة القرابة:','Relationship:')} ${esc(relName(B.rel[i]))}</p>`:''}
+  ${fr(tr('وثيقة السفر','Travel Document'),`<div class="ig"><span class="igp" dir="ltr">Applicant #${esc(p)}</span><select data-m="doc.${i}">${opt('',tr('اختر','Choose'),B.doc[i])}${TDOC.map(d=>opt(d[0],tr(d[1],d[0]),B.doc[i])).join('')}</select></div>`)}
+  ${fr(tr('الاسم','Name'),`<input class="up" dir="ltr" data-m="nm.${i}" value="${esc(B.nm[i]||'')}" spellcheck="false">`)}
+  ${fr(tr('اللقب','Surname'),`<input class="up" dir="ltr" data-m="sn.${i}" value="${esc(B.sn[i]||'')}" spellcheck="false">`)}
+  ${fr(tr('الجنس','Gender'),`<div class="rds"><label><input type="radio" name="g${i}" value="F" data-m="gen.${i}" ${B.gen[i]==='F'?'checked':''}>${tr('أنثى','Female')}</label><label><input type="radio" name="g${i}" value="M" data-m="gen.${i}" ${B.gen[i]==='M'?'checked':''}>${tr('ذكر','Male')}</label></div>`)}
+  ${fr(tr('تاريخ الميلاد','Date of Birth'),`<input type="date" data-m="dob.${i}" value="${esc(B.dob[i]||'')}">`)}
+  ${fr(tr('مكان الميلاد','Place of Birth'),`<input class="up" dir="ltr" data-m="pob.${i}" value="${esc(B.pob[i]||'')}">`)}
+  ${fr(tr('الحالة الاجتماعية','Marital Status'),`<div class="rds"><label><input type="radio" name="m${i}" value="S" data-m="mar.${i}" ${B.mar[i]==='S'?'checked':''}>${tr('أعزب','Single')}</label><label><input type="radio" name="m${i}" value="M" data-m="mar.${i}" ${B.mar[i]==='M'?'checked':''}>${tr('متزوج','Married')}</label></div>`)}
+  ${fr(tr('اسم الأب','Father Name'),`<input class="up" dir="ltr" data-m="fa.${i}" value="${esc(B.fa[i]||'')}">`)}
+  ${fr(tr('اسم الأم','Mother Name'),`<input class="up" dir="ltr" data-m="mo.${i}" value="${esc(B.mo[i]||'')}">`)}
+  ${fr(tr('المهنة','Occupation'),`<select data-m="occ.${i}">${opt('',tr('اختر','Choose'),B.occ[i])}${OCC.map(o=>opt(o[0],tr(o[1],o[0]),B.occ[i])).join('')}</select>`)}
+  ${fr(tr('مكان إصدار الجواز','Passport Issued Place'),`<input class="up" dir="ltr" data-m="pip.${i}" value="${esc(B.pip[i]||'')}">`)}
+  ${fr(tr('تاريخ إصدار الجواز','Passport Issue Date'),`<input type="date" data-m="pid.${i}" value="${esc(B.pid[i]||'')}">`)}
+  ${fr(tr('تاريخ انتهاء الجواز','Passport Expiry Date'),`<input type="date" data-m="pexp.${i}" value="${esc(B.pexp[i]||'')}">`)}</div>`}
+ return `${alertList('e',B.err)}${B.warn.length?`<div class="alert w" role="alert"><b>${tr('تنبيه تدريبي (لا يظهر في النظام الحقيقي):','Training note (not shown by the real system):')}</b><ul>${B.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${tr('صحّح البيانات، أو اضغط «الخطوة التالية» مرة أخرى للمتابعة كما هي.','Fix the data, or press Next Step again to continue as is.')}</div>`:''}
+ ${fr('',`<div class="alert i" style="margin:0">${tr('تأكد من صحة بياناتك الشخصية ومعلومات الاتصال. بعد موافقتك لن تتمكن من إجراء أي تعديل على البيانات.','Make sure that your personal data and contact information are correct.<br>After your consent, you will not be able to make any changes to the data.')}</div>`)}
+ ${fr(tr('الوقت','Slot'),`<select data-m="slot">${opt('',tr('اختر','Choose'),B.slot)}${sl.map(([t,k])=>opt(t,t+' - '+tr('متاح ','Available ')+k,B.slot)).join('')}</select>`)}
+ ${fr(tr('التأشيرة','Visa'),`<select data-m="visa">${opt('',tr('اختر','Choose'),B.visa)}${VTS.map(v=>opt(v[0],tr(v[2],v[1]),B.visa)).join('')}</select>`)}
+ ${fr(tr('الجنسية','Nationality'),`<select data-m="nat">${opt('',tr('اختر','Choose'),B.nat)}${CTRY.map(c=>opt(c[1],c[0]+' - ('+c[1]+')',B.nat)).join('')}</select>`)}
+ ${ap}
+ <div class="sect"><h3>${ICO.phone}${tr('معلومات الاتصال','Contact Information')}</h3>${fr('',`<div class="alert w" style="margin:0">${tr('عند استخدام خدمة البريد، يُرسل جوازك إلى العنوان المذكور هنا. تأكد من صحة معلومات الاتصال.','When you use the courier service, your passport will be sent to the address you specified in this section. Please make sure your contact information is correct.')}</div>`)}
+ ${fr(tr('عنوان السكن','Residence Address'),`<textarea class="up" data-m="addr">${esc(B.addr)}</textarea>`)}
+ ${fr(tr('مدينة السكن','Residence City'),`<input class="up" data-m="city" value="${esc(B.city)}">`)}
+ ${fr(tr('الرمز البريدي','Residence Zipcode'),`<input data-m="zip" value="${esc(B.zip)}">`)}
+ ${fr(tr('البريد الإلكتروني','E-mail Address'),`<input readonly value="${esc(B.email)}">`)}
+ ${fr(tr('رقم الجوال','Mobile Phone Number'),`<input readonly dir="ltr" value="${esc(B.mob)}">`)}
+ ${fr(tr('تاريخ المغادرة','Departure Date'),`<input type="date" data-m="dep" value="${esc(B.dep)}">`)}
+ ${fr(tr('تاريخ العودة','Return Date'),`<input type="date" data-m="ret" value="${esc(B.ret)}">`)}</div>
+ ${fr('',`<label class="agree"><input type="checkbox" data-m="agree" ${B.agree?'checked':''}><span>${tr('راجعت ووافقت على أن جميع بياناتي في نموذج الموعد صحيحة، وأقبل رفض طلبي إذا اختلفت أي معلومة فيه عن وثائقي الداعمة. قرأت وفهمت.','I checked and agreed that all my information on the appointment form is correct. I accept that my application will be rejected in case any of the information written on my appointment form is not same with my supporting documents. I have read and understood.')}</span></label>${hv('form')}<div class="fbtns"><button class="btn red" data-a="cancelB">${ICO.x} ${tr('إلغاء','Cancel')}</button><button class="btn" data-a="next">${tr('الخطوة التالية','Next Step')}</button></div>`)}`}
+function next(){collect('m',B);B.err=[];const E=B.err,n=+B.count||0,lab=i=>tr('المتقدم ','Applicant ')+(i+1)+': ';
+ if(B.step==='app'){B.mobErr=false;if(!n)E.push(tr('اختر عدد المتقدمين.','Choose the number of applicants.'));const seen=new Set();
+  for(let i=0;i<n;i++){const p=norm(B.pp[i]).replace(/\s/g,'');B.pp[i]=p;
+   if(!/^[A-Z0-9]{6,12}$/.test(p))E.push(lab(i)+tr('رقم الجواز غير صحيح.','invalid passport number.'));else if(seen.has(p))E.push(lab(i)+tr('رقم الجواز مكرر.','duplicate passport number.'));else if(activeFor(p))E.push(lab(i)+tr('يوجد موعد فعّال بهذا الجواز (للتدريب: احذفه من لوحة المدرب).','an active appointment already exists for this passport (training: delete it in the Trainer panel).'));
+   seen.add(p);if(i>0&&!B.rel[i])E.push(lab(i)+tr('اختر صلة القرابة.','choose the relationship.'))}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(B.email).trim()))E.push(tr('البريد الإلكتروني غير صحيح.','Invalid email address.'));
+  const m=normMob(B.mobile);if(!m){B.mobErr=true;E.push(tr('رقم هاتف غير صحيح.','Invalid phone number.'))}
+  if(!HV.app)E.push(tr('انتظر حتى يكتمل التحقق الأمني.','Wait for the security check to finish.'));
+  if(n&&avail(B.office,B.date)<n)E.push(tr('لا توجد أماكن كافية في هذا التاريخ.','Not enough places on this date.'));
+  if(!E.length){B.mob=m;B.email=String(B.email).trim().toLowerCase();B.sms=code();B.smsAt=Date.now();B.smsIn='';B.smsShow=true;B.step='sms'}}
+ else if(B.step==='sms'){if(Date.now()-B.smsAt>300000)E.push(tr('انتهت صلاحية الرمز. اطلب رمزاً جديداً.','The code has expired. Request a new code.'));else if(String(B.smsIn).trim()!==B.sms)E.push(tr('رمز التحقق غير صحيح.','Wrong verification code.'));if(!E.length){B.step='form';delete HV.form;B.warn=[];B.ackKey=''}}
+ else if(B.step==='form'){
+  if(!B.slot)E.push(tr('اختر الوقت.','Choose a slot.'));if(!B.visa)E.push(tr('اختر نوع التأشيرة.','Choose the visa type.'));if(!B.nat)E.push(tr('اختر الجنسية.','Choose the nationality.'));
+  const lat=/^[A-Z][A-Z '\-]*$/,mu=B.visa.endsWith('M');
+  for(let i=0;i<n;i++){['nm','sn','pob','fa','mo','pip'].forEach(k=>B[k][i]=norm(B[k][i]));
+   if(!B.doc[i])E.push(lab(i)+tr('اختر وثيقة السفر.','choose the travel document.'));
+   if(!lat.test(B.nm[i]||''))E.push(lab(i)+tr('الاسم بالأحرف اللاتينية كما في الجواز.','name in Latin letters as in the passport.'));
+   if(!lat.test(B.sn[i]||''))E.push(lab(i)+tr('اللقب بالأحرف اللاتينية كما في الجواز.','surname in Latin letters as in the passport.'));
+   if(!B.gen[i])E.push(lab(i)+tr('اختر الجنس.','choose the gender.'));
+   if(!B.dob[i]||pd(B.dob[i])>=today())E.push(lab(i)+tr('تاريخ الميلاد غير صحيح.','invalid date of birth.'));
+   if(!B.pob[i])E.push(lab(i)+tr('أدخل مكان الميلاد.','enter the place of birth.'));
+   if(!B.mar[i])E.push(lab(i)+tr('اختر الحالة الاجتماعية.','choose the marital status.'));
+   if(!B.fa[i]||!B.mo[i])E.push(lab(i)+tr('أدخل اسم الأب واسم الأم.','enter father and mother names.'));
+   if(!B.occ[i])E.push(lab(i)+tr('اختر المهنة.','choose the occupation.'));
+   if(!B.pip[i])E.push(lab(i)+tr('أدخل مكان إصدار الجواز.','enter the passport issued place.'));
+   if(!B.pid[i]||pd(B.pid[i])>today())E.push(lab(i)+tr('تاريخ إصدار الجواز غير صحيح.','invalid passport issue date.'));
+   if(!B.pexp[i]||(B.pid[i]&&pd(B.pexp[i])<=pd(B.pid[i])))E.push(lab(i)+tr('تاريخ انتهاء الجواز غير صحيح.','invalid passport expiry date.'))}
+  B.addr=norm(B.addr);B.city=norm(B.city);
+  if(!B.addr||!B.city||!String(B.zip).trim())E.push(tr('أكمل العنوان والمدينة والرمز البريدي.','Complete the address, city and zipcode.'));
+  if(!B.dep||pd(B.dep)<pd(B.date))E.push(tr('تاريخ المغادرة يجب أن يكون بعد تاريخ الموعد.','The departure date must be after the appointment date.'));
+  if(!B.ret||(B.dep&&pd(B.ret)<pd(B.dep)))E.push(tr('تاريخ العودة يجب أن يكون بعد المغادرة.','The return date must be after departure.'));
+  if(!B.agree)E.push(tr('يجب الموافقة على صحة البيانات.','You must confirm that the information is correct.'));
+  if(!HV.form)E.push(tr('انتظر حتى يكتمل التحقق الأمني.','Wait for the security check to finish.'));
+  if(!E.length){const W=[],cat=vt(B.visa)[3],nl=B.visa.startsWith('N');
+   for(let i=0;i<n;i++){const need=addM(pd(B.dep),mu?15:9);if(pd(B.pexp[i])<need)W.push(lab(i)+tr('ورقة الموعد تطلب صلاحية الجواز '+(mu?15:9)+' شهراً بعد تاريخ السفر، وهذا الجواز أقل من ذلك.','the appointment sheet asks for '+(mu?15:9)+' months of passport validity after travel; this passport has less.'));
+    if(B.nat==='LY'&&SHORT.includes(cat)){const a=ageAt(B.dob[i],B.date);if(a<=16||a>=45)W.push(lab(i)+'('+a+') '+tr('حسب صفحة الرسوم، الليبيون بعمر 16 فأقل أو 45 فأكثر معفون من التأشيرة قصيرة المدة.','per the fees page, Libyans aged 16 or under or 45 and over are exempt from short-term visas.'))}}
+   if(B.nat==='LY'&&nl)W.push(tr('الجنسية ليبية لكن نوع التأشيرة مخصص لغير الليبيين.','Nationality is Libyan but the visa type is for non-Libyans.'));
+   if(B.nat&&B.nat!=='LY'&&HAS_NL.includes(B.visa))W.push(tr('لغير الليبيين يوجد نوع مخصص (Non-Libyan).','Non-Libyans have a dedicated Non-Libyan visa type.'));
+   const key=W.join('|');if(W.length&&B.ackKey!==key){B.warn=W;B.ackKey=key;render();$('.alert.w')?.scrollIntoView({block:'center'});return}
+   submit();return}}
+ render();if(E.length)$('.alert.e')?.scrollIntoView({block:'center'});else top()}
+function submit(){const n=+B.count,o=off(B.office),id=newId();
+ const a={id,ref:mkRef(o,B.date,B.slot),office:o.id,visa:B.visa,nat:B.nat,date:B.date,time:B.slot,status:'active',used:false,src:'user',created:Date.now(),email:B.email,mobile:B.mob,contact:{addr:B.addr,city:B.city,zip:String(B.zip).trim(),dep:B.dep,ret:B.ret},applicants:[]};
+ for(let i=0;i<n;i++)a.applicants.push({passport:B.pp[i],rel:i?B.rel[i]:'',doc:B.doc[i],name:B.nm[i],surname:B.sn[i],gender:B.gen[i],dob:B.dob[i],pob:B.pob[i],marital:B.mar[i],father:B.fa[i],mother:B.mo[i],occ:B.occ[i],pip:B.pip[i],pid:B.pid[i],pexp:B.pexp[i]});
+ S.appts.push(a);const k=o.id+'|'+B.date;S.booked[k]=(S.booked[k]||0)+n;S.booked[k+'|'+B.slot]=(S.booked[k+'|'+B.slot]||0)+n;save();
+ aQ={sur:a.applicants[0].surname,pp:a.applicants[0].passport};aRes=null;B={...newB(),done:id};render();top()}
+function officeBlock(a){const o=off(a.office),c=cityOf(o);return `<div class="oaddr">${tr('عنوان المكتب: ','Office Address: ')}${esc(tr(c[0],c[1]))}<br><span class="small mut">${tr('عنوان تدريبي — العنوان الحقيقي يظهر في النظام الرسمي','Training address — the real address appears in the official system')}</span></div>`}
+const docsList=a=>`<ul class="docs">${sheetDocs(a.visa).map(d=>`<li>${esc(tr(d[0],d[1]))}</li>`).join('')}</ul>`;
+const cancelNote=()=>`<div class="alert w"><b>${tr('يمكنك إلغاء موعدك حتى 24 ساعة قبل موعده. هذا الموعد غير قابل للإلغاء.','You can cancel your appointment until 24 hours before. This appointment is not cancellable.')}</b></div>`;
+function vDone(a){if(!a){B=newB();return vBook()}
+ return `<div class="container bk" style="max-width:860px"><div class="alert i">${ICO.warn} ${tr('تنبيه! اطبع رسالة التأكيد أو احفظها قبل إغلاق هذه الصفحة.','Attention! Please print or save your confirmation letter before closing this page.')}</div><div class="alert o">${tr('تم! تم إنشاء موعدك.','Success! Your appointment has been created.')}</div>
+ <div class="sheet"><div class="tnote">${tr('نسخة تدريبية — غير صالحة كموعد حقيقي','TRAINING COPY — not a real appointment')}</div><div class="sttl">${tr('معلومات موعد Visa Trainer','Visa Trainer Appointment Information')}</div>${barcode(a.id)}
+ <div class="scroll"><table class="stbl"><thead><tr><th>${tr('رقم الموعد','Appointment ID')}</th><th>${tr('اسم المتقدم','Applicant Name')}</th><th>${tr('الرقم المرجعي للموعد','Appointment Reference No')}</th><th>${tr('رقم الجواز','Passport No')}</th><th>${tr('فئة التأشيرة','Visa Category')}</th></tr></thead><tbody>${a.applicants.map((p,i)=>`<tr><td class="big">${i?'':esc(a.id)}</td><td>${esc(p.name+' '+p.surname)}</td><td>${esc(a.ref)}</td><td>${esc(p.passport)}</td><td>${esc(vtName(a.visa))}</td></tr>`).join('')}</tbody></table></div>
+ ${officeBlock(a)}<p class="small">${tr('الوثائق أدناه مطلوبة لنوع الطلب المختار. تأكد من تجهيزها قبل الحضور إلى موعدك.','Above documentation is needed for the selected type of application. Make sure these documents are ready before coming to your appointment.')}</p>
+ <p class="small">${tr('تاريخ الموعد: ','Appointment Date: ')}${dDot(a.date)}<br>${tr('وقت الموعد: ','Appointment Time: ')}${esc(a.time)}<br>${tr('أُنشئ في: ','Created at: ')}${tDot(a.created)}<br>${tr('احرص على الحضور إلى مكاتبنا قبل موعدك بـ 10 دقائق على الأقل لفحص وثائقك.','Please make sure you arrive at our offices to get your documents check at least 10 minutes before your appointment.')}</p>
+ ${docsList(a)}<p class="small"><b>${tr('شكراً لك','Thank you')}</b></p>${cancelNote()}<button class="btn green s" data-a="print">${tr('طباعة','Print')}</button></div>
+ <p style="margin-top:16px"><button class="btn g" data-a="newBook">${tr('حجز موعد آخر','Book another appointment')}</button></p></div>`}
+let aQ={sur:'',pp:''},aRes=null,pQ={ref:'',pp:''},pRes=null;
+function aSearch(){aQ={sur:norm($('#qs').value),pp:norm($('#qp').value).replace(/\s/g,'')};if(!HV.st){toast(tr('انتظر حتى يكتمل التحقق الأمني.','Wait for the security check to finish.'));return}
+ let f=null;for(const a of S.appts.slice().reverse()){const ap=a.applicants.find(x=>x.passport===aQ.pp&&x.surname===aQ.sur);if(ap&&stOf(a)!=='cancelled'){f={id:a.id,pp:ap.passport};break}}aRes=f||{none:1};render()}
+function statusSheet(a,p){return `<div class="sheet"><div class="tnote">${tr('نسخة تدريبية — غير صالحة كموعد حقيقي','TRAINING COPY — not a real appointment')}</div><div class="sttl">${tr('معلومات موعد Visa Trainer','Visa Trainer Appointment Information')}</div>${barcode(a.id)}<div class="aid">${tr('رقم الموعد','APPOINTMENT ID')} : ${esc(a.id)}</div>
+ <div class="scroll"><table class="stbl"><thead><tr><th>${tr('اسم المتقدم','Applicant Name')}</th><th>${tr('الرقم المرجعي للموعد','Appointment Reference No')}</th><th>${tr('رقم الجواز','Passport No')}</th><th>${tr('فئة التأشيرة','Visa Category')}</th></tr></thead><tbody><tr><td>${esc(p.name+' '+p.surname)}</td><td>${esc(a.ref)}</td><td>${esc(p.passport)}</td><td>${esc(vtName(a.visa))}</td></tr></tbody></table></div>
+ <div class="dbox">${tr('تاريخ الموعد: ','Appointment Date: ')}${esc(a.date)}<br>${tr('وقت الموعد: ','Appointment Time: ')}${esc(a.time)}:00<br>${tr('احرص على الحضور قبل موعدك بـ 10 دقائق على الأقل لفحص وثائقك.','Please make sure you arrive at our offices to get your documents check at least 10 minutes before your appointment.')}</div>
+ ${docsList(a)}${officeBlock(a)}<p class="small">${tr('الوثائق أعلاه مطلوبة لنوع الطلب المختار. تأكد من تجهيزها قبل الحضور.','Above documentation is needed for the selected type of application. Make sure these documents are ready before coming to your appointment.')}</p><p class="small"><b>${tr('شكراً لك','Thank you')}</b></p>${cancelNote()}<button class="btn green s" data-a="print">${tr('طباعة','Print')}</button></div>`}
+function vApptStatus(){let r='';if(aRes){const a=aRes.none?null:gA(aRes.id),p=a&&a.applicants.find(x=>x.passport===aRes.pp);
+  if(!a||!p)r=`<div class="alert e">${tr('لا توجد سجلات مطابقة.','No matching records found.')}</div>`;
+  else r=(stOf(a)==='expired'?`<div class="alert w">${tr('تنبيه، موعدك منتهي الصلاحية.','Attention, your appointment is expired.')}</div>`:'')+(a.used?`<div class="alert o">${tr('تم تقديم الطلب بهذا الموعد في المكتب.','The application was submitted with this appointment.')}</div>`:'')+statusSheet(a,p)}
+ return `<div class="container bk" style="max-width:860px"><form data-form="aSearch">${fr(tr('اللقب','Surname'),`<input class="up" id="qs" value="${esc(aQ.sur)}" spellcheck="false">`)}${fr(tr('رقم الجواز','Passport No'),`<input class="up" id="qp" value="${esc(aQ.pp)}" spellcheck="false">`)}${fr('',hv('st'))}${fr('',`<button class="btn" type="submit">${tr('بحث','Search')}</button>`)}</form><div aria-live="polite">${r}</div></div>`}
+function pSearch(){pQ={ref:norm($('#pr').value).replace(/\s/g,''),pp:norm($('#pp2').value).replace(/\s/g,'')};if(!HV.ps){toast(tr('انتظر حتى يكتمل التحقق الأمني.','Wait for the security check to finish.'));return}const p=S.apps.find(x=>x.ref===pQ.ref&&x.passport===pQ.pp);pRes=p?{ref:p.ref}:{none:1};render()}
+function vAppStatus(){let r='';if(pRes){const p=pRes.none?null:gP(pRes.ref);
+  r=!p?`<div class="alert e">${tr('لا توجد سجلات مطابقة.','No matching records found.')}</div>`:`<div class="card"><h3 dir="ltr" style="text-align:start">${esc(p.name+' '+p.surname)}</h3><p class="small mut">${tr('الرقم المرجعي','Reference')} <bdi>${esc(p.ref)}</bdi> · ${esc(vtName(p.visa))} · ${esc(offName(off(p.office)))}</p><ol class="tl">${AST.map((s,i)=>`<li class="${i<p.st?'d':i===p.st?'c':''}"><b>${tr(s[0],s[1])}</b>${p.ts&&p.ts[i]&&i<=p.st?`<span>${tDot(p.ts[i])}</span>`:''}</li>`).join('')}</ol>${p.st===3?`<div class="alert o" style="margin:0">${tr('الجواز جاهز. الاستلام الأحد – الخميس 09:00 – 15:30، شخصياً أو بتفويض كتابي.','Passport ready. Collection Sun – Thu 09:00 – 15:30, in person or with a written authorisation.')}</div>`:''}</div>`}
+ return `<div class="container bk" style="max-width:860px"><form data-form="pSearch">${fr(tr('الرقم المرجعي','Reference No'),`<input class="up" id="pr" value="${esc(pQ.ref)}" placeholder="TR2611-0457" spellcheck="false">`)}${fr(tr('رقم الجواز','Passport No'),`<input class="up" id="pp2" value="${esc(pQ.pp)}" spellcheck="false">`)}${fr('',hv('ps'))}${fr('',`<button class="btn" type="submit">${tr('بحث','Search')}</button>`)}</form><div aria-live="polite">${r}</div></div>`}
+
+/* ---------- application day (desk) ---------- */
+let D=null;
+function dFind(){const q=norm($('#dq').value).replace(/\s/g,'');let a=gA(q);if(!a)a=S.appts.slice().reverse().find(x=>x.applicants.some(p=>p.passport===q));
+ D={q,msg:null};if(!a){D.msg=['e','لا يوجد موعد بهذا الرقم أو الجواز.'];return render()}const s=stOf(a);
+ if(a.used)D.msg=['e','تم تقديم طلب بهذا الموعد مسبقاً.'];else if(s==='cancelled')D.msg=['e','هذا الموعد ملغى — يحتاج المتقدم إلى حجز موعد جديد.'];else if(s==='expired')D.msg=['e','الموعد منتهي الصلاحية — يحتاج المتقدم إلى حجز موعد جديد.'];
+ else{Object.assign(D,{id:a.id,doc:{},fee:a.applicants.map(()=>a.visa.endsWith('M')?'mu':'s3'),sms:[],ex:[],copies:0,express:false,prime:false,cour:false,err:[]});if(a.date!==ymd(today()))D.msg=['w','ملاحظة: في الواقع يُستقبل صاحب الموعد في يوم موعده فقط ('+a.date+' الساعة '+a.time+'). المحاكي يسمح بالمتابعة للتدريب.']}
+ render()}
+function collectDesk(){if(!D||!D.id)return;collect('d',D);$$('[data-doc]').forEach(el=>{D.doc[el.dataset.doc]=el.checked})}
+function deskLines(a){const o=off(a.office),inc=a.applicants.map((_,i)=>i).filter(i=>!D.ex[i]),n=inc.length,L=[];const add=(k,q)=>{if(q>0)L.push({k,q,u:FEES[k],t:q*FEES[k]})};
+ ['s3','s6','mu'].forEach(k=>add(k,inc.filter(i=>D.fee[i]===k).length));if(o.vip)add('vip',n);add('sms',inc.filter(i=>D.sms[i]).length);add('copy',Math.max(0,Math.floor(+D.copies||0)));if(D.express)add('exp',n);if(D.prime)add('prime',n);if(D.cour&&o.code==='BN')add('cour',n);return L}
+const linesTable=L=>{const tot=L.reduce((s,l)=>s+l.t,0);return `<table class="stack"><thead><tr><th>البند</th><th class="n">العدد</th><th class="n">السعر</th><th class="n">المجموع</th></tr></thead><tbody>${L.map(l=>`<tr><td>${FEE_N[l.k][0]}</td><td class="n">${l.q}</td><td class="n">${l.u} USD</td><td class="n">${l.t} USD</td></tr>`).join('')||'<tr><td colspan="4" class="mut">لا بنود بعد</td></tr>'}</tbody><tfoot><tr><td colspan="3"><b>المجموع — نقداً بالدولار فقط</b></td><td class="n"><b>${tot} USD</b></td></tr></tfoot></table>`};
+function deskForm(){const a=gA(D.id),o=off(a.office),cat=vt(a.visa)[3],multi=a.visa.endsWith('M'),d=docsFor(a.visa,a);
+ const cards=a.applicants.map((p,i)=>{const age=ageAt(p.dob,a.date),exm=a.nat==='LY'&&SHORT.includes(cat)&&(age<=16||age>=45);
+  return `<fieldset><legend><bdi>${esc(p.name+' '+p.surname)}</bdi> · <bdi>${esc(p.passport)}</bdi> · ${age} سنة${i?' · '+esc(REL[p.rel]?REL[p.rel][0]:''):''}</legend>
+  ${exm?`<div class="alert w">حسب صفحة الرسوم، الليبيون بعمر 16 فأقل أو 45 فأكثر معفون من التأشيرة قصيرة المدة (صفحة الأسئلة تذكر 55). تحقق قبل أخذ الرسوم.<label class="chk" style="margin-bottom:0;background:#fff"><input type="checkbox" data-d="ex.${i}" data-re="1" ${D.ex[i]?'checked':''}><span>استبعاد هذا المتقدم من الطلب (معفى)</span></label></div>`:''}
+  ${D.ex[i]?'<p class="mut">مستبعد من الطلب.</p>':`<p style="margin:6px 0 4px;font-weight:600">الوثائق الإلزامية</p>${d.req.map(k=>`<label class="chk"><input type="checkbox" data-doc="${i}_${k}" ${D.doc[i+'_'+k]?'checked':''}><span>${DC[k][0]}</span></label>`).join('')}
+  ${d.cond.length?`<p class="small mut" style="margin:8px 0 0">حسب الحالة: ${d.cond.map(k=>DC[k][0]).join('؛ ')}</p>`:''}
+  <div class="grid2" style="margin-top:12px"><label class="f">رسوم التأشيرة<select data-d="fee.${i}" data-re="1">${(multi?['mu']:['s3','s6']).map(k=>`<option value="${k}" ${D.fee[i]===k?'selected':''}>${FEE_N[k][0]} — ${FEES[k]} USD</option>`).join('')}</select></label>
+  <label class="chk" style="align-self:end"><input type="checkbox" data-d="sms.${i}" data-re="1" ${D.sms[i]?'checked':''}><span>خدمة إشعار SMS (3 USD)</span></label></div>`}</fieldset>`}).join('');
+ const L=deskLines(a),tot=L.reduce((s,l)=>s+l.t,0);
+ return `<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">موعد <bdi>${esc(a.id)}</bdi></h3><p class="mut small" style="margin:0">مكتب ${esc(o.ar)} · ${esc(vt(a.visa)[2])} · ${esc(a.date)} <bdi>${esc(a.time||'')}</bdi> · الجنسية: ${esc(ctryName(a.nat))}</p></div><button class="btn g s" data-a="dNew">إلغاء</button></div></div>
+ ${alertList('e',D.err)}<div style="margin-top:16px">${cards}</div>
+ <div class="card"><h3>خدمات إضافية</h3><label class="f" style="max-width:280px">عدد الصفحات المصوّرة (1 USD للصفحة)<input type="number" min="0" max="200" inputmode="numeric" data-d="copies" data-re="1" value="${esc(D.copies)}"></label>
+ <label class="chk"><input type="checkbox" data-d="express" data-re="1" ${D.express?'checked':''}><span>خدمة التأشيرة المستعجلة (70 USD لكل متقدم)</span></label>
+ <label class="chk"><input type="checkbox" data-d="prime" data-re="1" ${D.prime?'checked':''}><span>خدمة Prime Time (70 USD لكل متقدم)</span></label>
+ ${o.code==='BN'?`<label class="chk"><input type="checkbox" data-d="cour" data-re="1" ${D.cour?'checked':''}><span>خدمة البريد – بنغازي (60 USD لكل متقدم)</span></label>`:''}
+ ${o.vip?'<p class="small">موعد VIP: رسوم الصالة 70 USD لكل متقدم تُضاف تلقائياً.</p>':''}<p class="small mut">التأمين الصحي يُستخرج هنا ومشمول في السعر.</p></div>
+ <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between;align-items:flex-end"><h3 style="margin:0">الرسوم المستحقة</h3><span class="tot" dir="ltr">${tot} USD</span></div>${linesTable(L)}
+ <div class="acts"><span class="small mut">لا يُقبل الطلب إذا نقصت وثيقة إلزامية.</span><button class="btn" data-a="dAccept">قبول الطلب وإصدار الإيصال</button></div></div>`}
+function dAccept(){collectDesk();const a=gA(D.id);D.err=[];const d=docsFor(a.visa,a),inc=a.applicants.map((_,i)=>i).filter(i=>!D.ex[i]);
+ if(!inc.length)D.err.push('لا يوجد متقدم مشمول في الطلب.');
+ for(const i of inc){const miss=d.req.filter(k=>!D.doc[i+'_'+k]);if(miss.length)D.err.push(a.applicants[i].name+' '+a.applicants[i].surname+': ناقص '+miss.length+' من الوثائق الإلزامية ('+miss.map(k=>DC[k][0].split('(')[0].split('،')[0].split('—')[0].trim()).join('؛ ')+').')}
+ if(D.err.length){render();$('.alert.e')?.scrollIntoView({block:'center'});return}
+ const L=deskLines(a),tot=L.reduce((s,l)=>s+l.t,0),now=Date.now(),t=today(),refs=[];
+ for(const i of inc){const p=a.applicants[i];let ref;do{ref='TR'+String(t.getFullYear()).slice(2)+pad(t.getMonth()+1)+'-'+String(Math.floor(1000+Math.random()*9000))}while(gP(ref));
+  S.apps.push({ref,passport:p.passport,name:p.name,surname:p.surname,visa:a.visa,office:a.office,st:0,ts:[now],src:'user',appt:a.id});refs.push({name:p.name+' '+p.surname,passport:p.passport,ref})}
+ a.used=true;const rc={no:'RC'+String(now).slice(-7),appt:a.id,office:a.office,date:now,lines:L,total:tot,refs};S.receipts.push(rc);save();D={q:D.q,rc};render();top()}
+function receiptHTML(rc){const o=off(rc.office);return `<div class="sheet" style="margin-top:16px"><div class="tnote">إيصال تدريبي — غير صالح</div><h3>إيصال استلام طلب تأشيرة</h3><table><tbody><tr><td class="mut">رقم الإيصال</td><td><bdi>${esc(rc.no)}</bdi></td></tr><tr><td class="mut">التاريخ</td><td>${tDot(rc.date)}</td></tr><tr><td class="mut">رقم الموعد</td><td><bdi>${esc(rc.appt)}</bdi></td></tr><tr><td class="mut">المكتب</td><td>${esc(o.ar)}</td></tr></tbody></table>
+ <div style="margin-top:14px">${linesTable(rc.lines)}</div><h3 style="margin-top:16px">أرقام تتبّع الطلبات</h3><table class="stack"><thead><tr><th>المتقدم</th><th>الجواز</th><th>الرقم المرجعي</th></tr></thead><tbody>${rc.refs.map(r=>`<tr><td><bdi>${esc(r.name)}</bdi></td><td><bdi>${esc(r.passport)}</bdi></td><td><b><bdi>${esc(r.ref)}</bdi></b></td></tr>`).join('')}</tbody></table>
+ <p class="small mut" style="margin-top:12px">يتابع المتقدم طلبه من صفحة «حالة الطلب» بالرقم المرجعي ورقم الجواز. المدة المعتادة نحو 8 أيام وقد تصل إلى 45 يوماً.</p><div class="row"><button class="btn" data-a="dNew">استقبال موعد آخر</button><a class="btn g" href="#application-status">تتبّع الطلب</a></div></div>`}
+function vDesk(){return `<div class="container bk"><h2>يوم التقديم — شاشة موظف المكتب</h2><p class="mut">استقبل صاحب الموعد: تحقّق من الموعد، راجع الوثائق، احسب الرسوم، وأصدر الإيصال وأرقام تتبّع الطلبات.</p>
+ <form data-form="dFind" class="card"><div class="row" style="align-items:flex-end"><label class="f" style="flex:1 1 220px;margin:0">رقم الموعد أو رقم الجواز<input class="up" id="dq" value="${esc(D?.q||'')}" spellcheck="false" placeholder="996263"></label><button class="btn" type="submit">استدعاء الموعد</button></div></form>
+ ${D?.msg?`<div class="alert ${D.msg[0]}" style="margin-top:16px">${esc(D.msg[1])}</div>`:''}${D?.rc?receiptHTML(D.rc):D?.id?deskForm():''}</div>`}
+
+/* ---------- trainer ---------- */
+const stLabel=(s,used)=>used?'<span class="badge ok">تم التقديم</span>':{active:'<span class="badge ok">فعّال</span>',cancelled:'<span class="badge e">ملغى</span>',expired:'<span class="badge w">منتهي</span>'}[s]||s;
+function vTrainer(){
+ const ar=S.appts.slice().reverse().map(a=>{const s=stOf(a),p=a.applicants[0];return `<tr><td><bdi>${esc(a.id)}</bdi></td><td><bdi>${esc(p.name+' '+p.surname)}</bdi>${a.applicants.length>1?' +'+(a.applicants.length-1):''}</td><td>${esc(off(a.office).ar)}</td><td>${esc(vt(a.visa)[2])}</td><td><bdi>${esc(a.date)} ${esc(a.time||'')}</bdi></td><td>${stLabel(s,a.used)}</td><td><div class="row">${s==='active'&&!a.used?`<button class="btn g s" data-a="tEx" data-v="${a.id}">إنهاء الصلاحية</button><button class="btn g s" data-a="tCx" data-v="${a.id}">إلغاء</button>`:''}<button class="btn g s" data-a="tDel" data-v="${a.id}">حذف</button></div></td></tr>`}).join('');
+ const pr=S.apps.slice().reverse().map(p=>`<tr><td><bdi>${esc(p.ref)}</bdi></td><td><bdi>${esc(p.name+' '+p.surname)}</bdi></td><td><bdi>${esc(p.passport)}</bdi></td><td>${AST[p.st][0]}</td><td><div class="row"><button class="btn g s" data-a="tPv" data-v="${esc(p.ref)}" ${p.st>0?'':'disabled'}>مرحلة سابقة</button><button class="btn s" data-a="tNx" data-v="${esc(p.ref)}" ${p.st<4?'':'disabled'}>المرحلة التالية</button></div></td></tr>`).join('');
+ return `<div class="container bk"><h2>لوحة المدرب</h2><p class="mut">هنا تلعب دور المكتب والبعثة: تُنهي صلاحية المواعيد أو تلغيها، وتحرّك الطلبات بين المراحل. البيانات محفوظة في هذا المتصفح فقط.</p>
+ <div class="card soft"><div class="row"><button class="btn g s" data-a="tReset">إعادة البيانات التجريبية</button><span class="small mut">يحذف كل ما أنشأه المتدرب ويعيد المواعيد والطلبات الأصلية.</span></div></div>
+ <h3 style="margin-top:24px">المواعيد</h3><div class="scroll"><table class="stack"><thead><tr><th>الرقم</th><th>المتقدم</th><th>المكتب</th><th>النوع</th><th>التاريخ والوقت</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>${ar||'<tr><td colspan="7" class="mut">لا مواعيد</td></tr>'}</tbody></table></div>
+ <h3 style="margin-top:24px">الطلبات المقدّمة</h3><div class="scroll"><table class="stack"><thead><tr><th>المرجع</th><th>المتقدم</th><th>الجواز</th><th>المرحلة</th><th>إجراء</th></tr></thead><tbody>${pr||'<tr><td colspan="5" class="mut">لا طلبات</td></tr>'}</tbody></table></div>
+ <h3 style="margin-top:24px">الإيصالات</h3>${S.receipts.length?`<table class="stack"><thead><tr><th>الإيصال</th><th>الموعد</th><th>التاريخ</th><th class="n">المجموع</th></tr></thead><tbody>${S.receipts.slice().reverse().map(r=>`<tr><td><bdi>${esc(r.no)}</bdi></td><td><bdi>${esc(r.appt)}</bdi></td><td>${tDot(r.date)}</td><td class="n">${r.total} USD</td></tr>`).join('')}</tbody></table>`:'<p class="mut">لا إيصالات بعد.</p>'}</div>`}
+
+/* ---------- scenarios + quiz ---------- */
+const lastUser=()=>S.appts.filter(a=>a.src==='user').at(-1);
+const appByP=p=>S.appts.find(a=>a.applicants.some(x=>x.passport===p));
+const NOTE=['باقي الحقول','أي بيانات معقولة؛ التصحيح يفحص الحقول المذكورة هنا فقط'];
+const SC=[
+ {id:'s1',go:'#book',t:'موعد فردي – سياحة',d:'عميل يريد موعداً عادياً في مكتب طرابلس لتأشيرة سياحة سفرة واحدة. أكمل الحجز حتى صفحة النجاح.',data:[['المكتب','Tripoli (عادي)'],['التأشيرة','Tourism Single'],['الجواز','LY5521003 · Ordinary Passport'],['الاسم / اللقب','MOHAMED / BEN ALI'],['الجنس','ذكر · أعزب'],['الميلاد','1990-03-14 · TRIPOLI'],['انتهاء الجواز','2031-05-10'],['البريد / الجوال','m.benali@example.com · 0925551234'],['الجنسية','LIBYA - (LY)'],NOTE],kind:'check',ok:'أحسنت. جرّب الآن البحث عن الموعد في «Appointment Status».',
+  check(){const a=lastUser(),e=[];if(!a)return['لم تُنشئ أي موعد بعد.'];if(a.office!==1)e.push('المكتب المطلوب: Tripoli (العادي).');if(a.visa!=='TS')e.push('التأشيرة المطلوبة: Tourism Single.');if(a.nat!=='LY')e.push('الجنسية يجب أن تكون LIBYA.');if(a.applicants.length!==1)e.push('عدد المتقدمين يجب أن يكون 1.');const p=a.applicants[0];if(p.passport!=='LY5521003')e.push('رقم الجواز غير مطابق.');if(p.name!=='MOHAMED'||p.surname!=='BEN ALI')e.push('الاسم أو اللقب غير مطابق.');if(p.dob!=='1990-03-14')e.push('تاريخ الميلاد غير مطابق.');if(p.gender!=='M')e.push('الجنس يجب أن يكون Male.');return e}},
+ {id:'s2',go:'#book',t:'عائلة – سياحة متعددة VIP',d:'أب وزوجته وابنه يريدون موعد VIP في مصراتة لتأشيرة سياحة متعددة السفرات. الأب هو المتقدم الأول.',data:[['المكتب','Misurata VIP'],['التأشيرة','Tourism Multiple'],['الأب','SALEM ZAIDI · LY3300112 · 1985-04-02 · متزوج'],['الزوجة','AMINA ZAIDI · LY3300113 · 1988-08-19 · متزوجة'],['الابن','ALI ZAIDI · LY3300114 · 2007-01-25 · أعزب'],['انتهاء الجوازات','2030-02-01'],['البريد / الجوال','zaidi.family@example.com · 0944102030'],NOTE],kind:'check',ok:'ممتاز. يوم التقديم يلزم عقد الزواج ونسخة آخر تأشيرة تركية، ورسوم VIP 70 دولاراً لكل شخص.',
+  check(){const a=lastUser(),e=[];if(!a)return['لم تُنشئ أي موعد بعد.'];if(a.office!==12)e.push('المكتب المطلوب: Misurata VIP.');if(a.visa!=='TM')e.push('التأشيرة المطلوبة: Tourism Multiple.');if(a.applicants.length!==3)e.push('عدد المتقدمين يجب أن يكون 3.');const P=a.applicants;if(P[0]?.passport!=='LY3300112')e.push('المتقدم الأول يجب أن يكون الأب (LY3300112).');const w=P.find(x=>x.passport==='LY3300113'),c=P.find(x=>x.passport==='LY3300114');if(!w||w.rel!=='Wife')e.push('الزوجة (LY3300113): صلة القرابة Wife.');if(!c||c.rel!=='Child')e.push('الابن (LY3300114): صلة القرابة Child.');return e}},
+ {id:'s3',go:'#book',t:'علاج مع مرافق',d:'مريضة تحتاج علاجاً في تركيا ومعها زوجها مرافقاً. موعد عادي في بنغازي، تأشيرة علاج سفرة واحدة. المريضة هي المتقدمة الأولى.',data:[['المكتب','Benghazi (عادي)'],['التأشيرة','Treatment Single'],['المريضة','HANAN FITURI · LY4400871 · 1986-05-05 · أنثى'],['الزوج','RAMI FITURI · LY4400870 · 1983-12-12 · ذكر'],['انتهاء الجوازين','2030-06-01'],['البريد / الجوال','h.fituri@example.com · 0913004455'],NOTE],kind:'check',ok:'أحسنت. يوم التقديم يلزم خطاب قبول من مستشفى تركي يذكر المرض والعلاج وبيانات المرافق.',
+  check(){const a=lastUser(),e=[];if(!a)return['لم تُنشئ أي موعد بعد.'];if(a.office!==13)e.push('المكتب المطلوب: Benghazi (العادي).');if(a.visa!=='MS')e.push('التأشيرة المطلوبة: Treatment Single.');if(a.applicants.length!==2)e.push('عدد المتقدمين يجب أن يكون 2.');if(a.applicants[0]?.passport!=='LY4400871')e.push('المتقدمة الأولى يجب أن تكون المريضة (LY4400871).');if(a.applicants[1]?.rel!=='Husband')e.push('صلة المتقدم الثاني يجب أن تكون Husband.');return e}},
+ {id:'s4',go:'#book',t:'مقيم غير ليبي – أعمال',d:'مقيم مصري في ليبيا مدعو لمعرض في إسطنبول. موعد عادي في طرابلس.',data:[['المكتب','Tripoli (عادي)'],['الاسم','MAHMOUD HASSAN'],['الجواز','A27719034'],['الميلاد','1982-07-07'],['انتهاء الجواز','2030-04-04'],['الجنسية','EGYPT - (EG)'],['البريد / الجوال','m.hassan@example.com · 0921239876'],NOTE],kind:'check',ok:'صحيح. لغير الليبيين نوع مخصص (Non-Libyan Business Single)، ويلزم يوم التقديم دعوة من منظم المعرض.',
+  check(){const a=lastUser(),e=[];if(!a)return['لم تُنشئ أي موعد بعد.'];if(a.office!==1)e.push('المكتب المطلوب: Tripoli (العادي).');if(a.visa!=='NBS')e.push('اختر النوع الصحيح لغير الليبيين في رحلة عمل لمعرض.');if(a.nat!=='EG')e.push('الجنسية يجب أن تكون EGYPT.');if(a.applicants[0]?.passport!=='A27719034')e.push('رقم الجواز غير مطابق.');return e}},
+ {id:'s5',go:'#appointment-status',t:'الاستعلام عن وقت الموعد',d:'العميل AHMED SALEM (جواز LY7845210) يسأل عن وقت موعده. ابحث في «Appointment Status» واكتب الوقت.',kind:'text',ph:'مثال 09:00',ans:()=>appByP('LY7845210')?.time||'',ok:'صحيح. لاحظ رقم الموعد والرقم المرجعي في الورقة.'},
+ {id:'s6',go:'#desk',t:'يوم التقديم – حساب الرسوم',d:'استدعِ الموعد 996263 في «يوم التقديم». العميل NOURI HAMZA: موعد VIP، سياحة متعددة، يريد خدمة SMS، وصوّرنا له 4 صفحات. أكمل الوثائق وأصدر الإيصال.',kind:'check',ok:'ممتاز: 345 + 70 VIP + 3 SMS + 4 تصوير = 422 دولاراً نقداً.',
+  check(){const r=S.receipts.filter(x=>x.appt==='996263').at(-1);if(!r)return['لم يصدر إيصال للموعد 996263 بعد. (إذا استُخدم الموعد سابقاً: لوحة المدرب ← إعادة البيانات التجريبية)'];return r.total===422?[]:['مجموع الإيصال '+r.total+' دولاراً، والمتوقع غير ذلك. راجع البنود.']}},
+ {id:'s7',go:'#appointment-status',t:'رسالة «No matching records found»',d:'العميلة SARA MANSOUR (جواز LY9031177) تقول إن صفحة حالة الموعد تُظهر «No matching records found». تحقق بنفسك ثم اختر التفسير الصحيح.',kind:'choice',opts:()=>['لا يوجد موعد فعّال بهذه البيانات: إما أن اللقب أو الجواز أُدخل خطأ، أو أن الموعد أُلغي — تتأكد من البيانات ثم تحجز موعداً جديداً','الموعد ما زال بانتظار التأكيد','الموعد مؤكد لكن الصفحة معطلة','الموعد انتهت صلاحيته'],ans:()=>0,ok:'صحيح. موعد هذه العميلة ملغى، لذلك لا تظهر له ورقة.'},
+ {id:'s8',go:'#application-status',t:'تتبّع طلب بعد التقديم',d:'العميل YOUSEF KAMAL يسأل عن طلبه. الرقم المرجعي TR2611-0457 والجواز LY4471902. ما مرحلة طلبه الآن؟',kind:'choice',opts:()=>AST.map(s=>s[0]),ans:()=>gP('TR2611-0457')?.st??2,ok:'صحيح. المرحلة تظهر في صفحة حالة الطلب.'},
+ {id:'s9',go:'#appointment-status',t:'موعد فات تاريخه',d:'العميل KHALED ALI (جواز LY2207719) لم يحضر في موعده. ابحث عنه: ماذا تُظهر له صفحة حالة الموعد؟',kind:'choice',opts:()=>['Attention, your appointment is expired — مع ورقة الموعد','No matching records found','Success! Your appointment has been created','الصفحة لا تُظهر شيئاً'],ans:()=>0,ok:'صحيح. يحتاج العميل إلى حجز موعد جديد.'}];
+let scMsg=null,scPick=null,scFold=false;
+function scCheck(pick){const sc=SC.find(s=>s.id===S.scen);if(!sc)return;let ok,e=[];
+ if(sc.kind==='check'){e=sc.check();ok=!e.length}else if(sc.kind==='text'){ok=!!sc.ans()&&norm($('#scIn')?.value)===norm(sc.ans());e=['الإجابة غير صحيحة — ابحث مرة أخرى في الصفحة المناسبة.']}else{scPick=pick;ok=pick===sc.ans();e=['ليست الإجابة الصحيحة — تحقق في المحاكي وحاول مرة أخرى.']}
+ if(ok){S.done[sc.id]=true;save()}scMsg=ok?{ok:1,m:[sc.ok]}:{ok:0,m:e};render()}
+const alertInner=m=>m.length===1?esc(m[0]):`<ul>${m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function taskCard(){const sc=SC.find(s=>s.id===S.scen);if(!sc)return '';const i=SC.indexOf(sc);
+ let ctl=sc.kind==='check'?`<button class="btn m" data-a="scCheck">تحقق من التنفيذ</button>`:sc.kind==='text'?`<div class="row" style="width:100%"><input id="scIn" dir="ltr" style="flex:1 1 140px" placeholder="${esc(sc.ph||'')}"><button class="btn m" data-a="scCheck">تحقق</button></div>`:'';
+ const opts=sc.kind==='choice'?`<div class="opts">${sc.opts().map((o,k)=>`<button data-a="scPick" data-v="${k}" class="${scPick===k&&scMsg?(scMsg.ok?'ok':'no'):''}">${esc(o)}</button>`).join('')}</div>`:'';
+ if(scFold)return `<section class="task" dir="rtl" lang="ar"><div class="container" style="align-items:center"><p style="margin:0;flex:1 1 200px"><b>سيناريو ${i+1}:</b> ${sc.t}${S.done[sc.id]?' · منجز':''}</p><div class="row"><button class="btn g s" data-a="scFold">عرض المهمة</button><button class="btn g s" data-a="scHide">إخفاء</button></div></div></section>`;
+ return `<section class="task" dir="rtl" lang="ar"><div class="container"><div style="flex:1 1 320px"><p class="small" style="margin:0;opacity:.75">سيناريو ${i+1} من ${SC.length}${S.done[sc.id]?' · منجز':''}</p><h3>${sc.t}</h3><p style="margin:0 0 8px">${sc.d}</p>${sc.data?`<dl class="kv">${sc.data.map(([k,v])=>`<dt>${k}</dt><dd><bdi>${esc(v)}</bdi></dd>`).join('')}</dl>`:''}${opts}
+ ${scMsg?`<div class="alert ${scMsg.ok?'o':'e'}" style="margin:10px 0 0">${alertInner(scMsg.m)}</div>`:''}</div><div class="row">${ctl}${location.hash!==sc.go?`<a class="btn g s" href="${sc.go}">اذهب إلى الصفحة</a>`:''}<button class="btn g s" data-a="scFold">طيّ</button><button class="btn g s" data-a="scHide">إخفاء</button></div></div></section>`}
+const QB=[
+ ['ما أيام وساعات استقبال الطلبات في المكتب؟',['الأحد – الخميس 08:45 – 14:00','السبت – الخميس 08:00 – 15:00','الأحد – الخميس 09:00 – 15:30','كل أيام الأسبوع 09:00 – 17:00'],'09:00 – 15:30 هي ساعات استلام الجوازات.'],
+ ['ما أيام عطلة المكتب؟',['الجمعة والسبت','الخميس والجمعة','الجمعة فقط','السبت والأحد'],'المكتب يعمل من الأحد إلى الخميس، ولا تظهر أيام متاحة للجمعة والسبت في قائمة التواريخ.'],
+ ['كيف تُدفع الرسوم في المكتب؟',['نقداً بالدولار الأمريكي فقط','ببطاقة مصرفية','نقداً بالدينار الليبي','تحويل مصرفي مسبق'],'مذكور في صفحة Disclaimer قبل اختيار التاريخ.'],
+ ['متى يحضر العميل حسب صفحة Disclaimer؟',['قبل موعده بـ 15 دقيقة','قبل موعده بساعة','في الموعد تماماً','قبل يوم'],'أي تأخير قد يلغي الموعد. ورقة الموعد تطلب الحضور قبل 10 دقائق على الأقل لفحص الوثائق.'],
+ ['ما ترتيب خطوات الحجز في النظام؟',['Disclaimer ← Pick a date ← Applicants ← رمز SMS ← نموذج البيانات ← التأكيد','Applicants ← Disclaimer ← Pick a date ← التأكيد','Pick a date ← نموذج البيانات ← Disclaimer','رمز SMS ← Disclaimer ← Applicants'],'هذا هو التسلسل كما في النظام.'],
+ ['أين يُختار وقت الموعد (Slot) ونوع التأشيرة؟',['في نموذج البيانات بعد تأكيد رمز SMS','في صفحة Disclaimer','عند اختيار المكتب','لا يُختاران، المكتب يحددهما'],'Slot و Visa و Nationality في أعلى نموذج البيانات.'],
+ ['كم مدة صلاحية رمز SMS؟',['5 دقائق (عدّاد تنازلي)','ساعة','24 ساعة','بلا حد'],'يظهر عدّاد تنازلي في صفحة تأكيد الجوال.'],
+ ['بعد الموافقة على نموذج البيانات، هل يمكن تعديله؟',['لا، لا يمكن تعديل البيانات بعد الموافقة','نعم، في أي وقت','نعم، خلال 24 ساعة','فقط من المكتب'],'لذلك تُراجع البيانات جيداً قبل «Next Step».'],
+ ['هل يمكن إلغاء الموعد بعد إنشائه؟',['الورقة تقول: هذا الموعد غير قابل للإلغاء','نعم، من صفحة الحالة','نعم، برسالة SMS','نعم، حتى ساعة قبله'],'الملاحظة الصفراء في آخر الورقة.'],
+ ['كم رسوم موعد VIP؟',['70 دولاراً لكل شخص','70 دولاراً لكل العائلة','50 دولاراً لكل شخص','100 دولار لكل موعد'],'تُضاف رسوم الصالة لكل شخص بالإضافة إلى رسوم التأشيرة.'],
+ ['كم رسوم تأشيرة سفرة واحدة بصلاحية 3 أشهر؟',['185 دولاراً','205 دولارات','345 دولاراً','60 دولاراً'],'6 أشهر = 205، والمتعددة = 345.'],
+ ['كم رسوم التأشيرة متعددة السفرات؟',['345 دولاراً','205 دولارات','190 دولاراً','400 دولار'],'المتعددة تحتاج أيضاً نسخة من آخر تأشيرة تركية.'],
+ ['ما أقصى عدد متقدمين في موعد واحد؟',['8','5','4','10'],'قائمة Number of Applicant من 1 إلى 8.'],
+ ['حسب ورقة الموعد، كم يجب أن تكون صلاحية الجواز لتأشيرة سفرة واحدة؟',['9 أشهر بعد تاريخ السفر','3 أشهر','15 شهراً','سنة كاملة'],'وللتأشيرة المتعددة 15 شهراً بعد تاريخ السفر.'],
+ ['حسب ورقة الموعد، ما تغطية التأمين الصحي؟',['30.000 يورو','10.000 دولار','لا يلزم تأمين','100.000 يورو'],'للمرض أو الإصابة أو الوفاة.'],
+ ['ما مقاس الصورة البيومترية في ورقة الموعد؟',['60×50 ملم بخلفية بيضاء، لا يزيد عمرها عن 6 أشهر','35×45 ملم بخلفية زرقاء','أي صورة حديثة','صورتان بخلفية رمادية'],'يمكن شراء صورة بيومترية من المكتب.'],
+ ['ما المدة المعتادة للبت في الطلب؟',['نحو 8 أيام، وقد تصل إلى 45 يوماً','يوم واحد','3 أشهر','15 يوماً دائماً'],'وقد تطول إذا طُلبت وثائق إضافية.'],
+ ['هل تُسترد الرسوم إذا رُفض الطلب؟',['لا، رسوم التأشيرة والخدمة غير مستردة','نعم، كاملة','نصفها فقط','رسوم التأشيرة فقط'],'كل الرسوم تُحسب لكل طلب ولا تُسترد.'],
+ ['هل يمكن لشخص آخر استلام الجواز؟',['نعم، بخطاب تفويض مكتوب','لا، أبداً','نعم، الأقارب بدون تفويض','فقط بحضور المتقدم'],'نموذج التفويض في صفحة النماذج.'],
+ ['ما الوثيقة الإضافية الأساسية لتأشيرة العلاج؟',['خطاب قبول من مستشفى تركي يذكر المرض والعلاج وبيانات المرافق','دعوة من شركة تركية','عقد عمل','شهادة دراسية'],'يذكر الخطاب أيضاً اسم المرافق وجوازه.'],
+ ['ماذا تعني «No matching records found» في حالة الموعد؟',['لا يوجد موعد فعّال بهذه البيانات (خطأ في الإدخال أو موعد ملغى)','الموعد مؤكد','الموعد منتهي الصلاحية','تم تقديم الطلب'],'الموعد المنتهي يظهر بتنبيه أصفر مع الورقة.'],
+ ['عميل مصري مقيم في ليبيا يسافر لمعرض تجاري. أي نوع يختار؟',['Non-Libyan Business Single','Business Single','Tourism Single','Single Transit'],'لغير الليبيين أنواع مخصصة تبدأ بـ Non-Libyan.']];
+let Q=null;
+function startQuiz(){Q={items:shuffle(QB).slice(0,10).map(([q,a,w])=>{const o=shuffle(a.map((t,k)=>({t,k})));return {q,o:o.map(x=>x.t),ans:o.findIndex(x=>x.k===0),w}}),i:0,pick:null,score:0,done:false}}
+function quizHTML(){if(!Q)return `<p>اختبار من 10 أسئلة عشوائية عن خطوات النظام والرسوم والوثائق. ${S.best?`أفضل نتيجة: <b>${S.best}/10</b>`:''}</p><button class="btn" data-a="qStart">ابدأ الاختبار</button>`;
+ if(Q.done)return `<p class="tot">${Q.score}/10</p><p>${Q.score>=8?'نتيجة ممتازة.':Q.score>=5?'جيد — راجع النظام وأعد المحاولة.':'راجع النظام وصفحات المعلومات ثم أعد المحاولة.'}</p><button class="btn" data-a="qStart">اختبار جديد</button>`;
+ const it=Q.items[Q.i];return `<p class="small mut" style="margin:0">السؤال ${Q.i+1} من 10 · الدرجة ${Q.score}</p><div class="prog"><i style="width:${Q.i*10}%"></i></div><h3>${esc(it.q)}</h3><div class="opts">${it.o.map((t,k)=>`<button data-a="qPick" data-v="${k}" class="${Q.pick===null?'':k===it.ans?'ok':k===Q.pick?'no':''}">${esc(t)}</button>`).join('')}</div>
+ ${Q.pick!==null?`<div class="alert ${Q.pick===it.ans?'o':'e'}" style="margin-top:12px"><b>${Q.pick===it.ans?'صحيح.':'غير صحيح.'}</b> ${esc(it.w)}</div><button class="btn" data-a="qNext">${Q.i<9?'السؤال التالي':'النتيجة'}</button>`:''}`}
+function vTraining(){const n=SC.filter(s=>S.done[s.id]).length;
+ return `<div class="container bk"><h2>السيناريوهات والاختبار</h2><p class="mut">اختر سيناريو: تظهر المهمة وبيانات العميل أعلى الصفحات وأنت تعمل، ثم اضغط «تحقق». أنجزت ${n} من ${SC.length}.</p>
+ <div class="sc">${SC.map((s,i)=>`<article class="${S.done[s.id]?'dn':''}"><div><b>${i+1}. ${s.t}</b> ${S.done[s.id]?'<span class="badge ok">منجز</span>':''}<p class="small mut" style="margin:2px 0 0">${s.d}</p></div><button class="btn ${S.scen===s.id?'m':''} s" data-a="scGo" data-v="${s.id}">${S.scen===s.id?'نشط الآن':'ابدأ'}</button></article>`).join('')}</div>
+ <h3 style="margin-top:28px">الاختبار</h3><div class="card">${quizHTML()}</div>
+ <h3 style="margin-top:28px">للمدرب</h3><ul class="small"><li>نظام المواعيد يتبع الشاشات الحقيقية: Disclaimer ثم Pick a date ثم Applicants، ثم رمز SMS (يظهر للمتدرب في بطاقة سوداء بدل الهاتف)، ثم نموذج البيانات، ثم صفحة النجاح.</li><li>التحقق الأمني محاكى، ويكتمل وحده خلال ثانية أو اثنتين.</li><li>كل ورقة موعد تحمل علامة «نسخة تدريبية» حتى لا تُستخدم كموعد حقيقي.</li><li>شاشة «يوم التقديم» وصفحة «حالة الطلب» من تصميم المحاكي ولم تظهر في الفيديو.</li><li>البيانات محفوظة في متصفح المتدرب فقط؛ لكل متدرب نسخته.</li></ul></div>`}
+
+/* ---------- shell ---------- */
+const VIEWS={home:vHome,how:vHow,docs:vDocs,forms:vForms,services:vServices,charges:vCharges,faq:vFaq,contact:vContact,book:vBook,'appointment-status':vApptStatus,'application-status':vAppStatus,desk:vDesk,trainer:vTrainer,training:vTraining};
+const SITE_A=['home','how','docs','forms','services','charges','faq','contact'],SITE_B=['book','appointment-status','application-status'];
+let cur='home';
+function route(){const h=location.hash.slice(1);return VIEWS[h]?h:'home'}
+function tbar(r){const L=[['home','الموقع'],['book','نظام المواعيد'],['desk','يوم التقديم'],['trainer','لوحة المدرب'],['training','السيناريوهات والاختبار']];
+ return `<div class="tbar" dir="rtl" lang="ar"><div class="tin"><b>محاكي تدريبي — ليس الموقع الرسمي ولا يحجز مواعيد حقيقية</b><nav aria-label="training">${L.map(([k,n])=>`<a href="#${k}" class="${(k===r||(k==='home'&&SITE_A.includes(r))||(k==='book'&&SITE_B.includes(r)))?'on':''}">${n}</a>`).join('')}</nav></div></div>`}
+function render(){const r=cur=route(),h=document.documentElement,T=!SITE_A.includes(r)&&!SITE_B.includes(r);
+ h.lang=T?'ar':S.lang;h.dir=(T||S.lang==='ar')?'rtl':'ltr';document.title=T?'محاكي مواعيد التأشيرة':tr('محاكي مواعيد التأشيرة','Visa Appointment Trainer');
+ let body;if(SITE_A.includes(r))body=headA(r)+VIEWS[r]()+footA();else if(SITE_B.includes(r))body=headB()+VIEWS[r]()+footB();else body=VIEWS[r]();
+ $('#app').innerHTML=tbar(r)+(r==='trainer'?'':taskCard())+body;armHV()}
+setInterval(()=>{const el=$('#cd');if(!el||B.step!=='sms'||!B.smsAt)return;const left=Math.max(0,300-Math.floor((Date.now()-B.smsAt)/1000));el.textContent=pad(left/60|0)+':'+pad(left%60);el.classList.toggle('inv',left===0)},1000);
+function act(a,v,el){
+ switch(a){
+ case 'lang':S.lang=S.lang==='ar'?'en':'ar';save();if(cur==='book')collect('m',B);render();break;
+ case 'menu':menu=menu===v?null:v;render();break;
+ case 'na':toast(tr('هذه الصفحة غير مفعّلة في المحاكي.','This page is not active in the simulator.'));menu=null;render();break;
+ case 'doctab':docTab=v;render();break;
+ case 'office':B=newB();B.office=+v;render();top();break;
+ case 'newBook':B=newB();render();top();break;
+ case 'agree':B.agreed=true;B.step='date';B.err=[];render();top();break;
+ case 'pill':collect('m',B);B.err=[];B.step=v;if(v==='app')delete HV.app;render();break;
+ case 'cal':B.m=Math.min(2,Math.max(0,B.m+(+v)));render();break;
+ case 'day':B.date=v;B.step='app';B.err=[];delete HV.app;render();top();break;
+ case 'next':next();break;
+ case 'resend':collect('m',B);B.sms=code();B.smsAt=Date.now();B.smsIn='';B.smsShow=true;B.err=[];render();toast(tr('أُرسل رمز جديد','A new code was sent'));break;
+ case 'smsHide':collect('m',B);B.smsShow=false;render();break;
+ case 'cancelB':B=newB();render();top();toast(tr('أُلغيت العملية ولم يُحجز موعد.','Cancelled — no appointment was created.'));break;
+ case 'print':toast(tr('في الواقع تُطبع ورقة الموعد أو تُحفظ PDF. الطباعة معطّلة في المحاكي.','In reality you print or save the sheet as PDF. Printing is off in the simulator.'));break;
+ case 'dAccept':dAccept();break;
+ case 'dNew':D=null;render();top();break;
+ case 'tEx':{const x=gA(v);if(x){x.status='expired';save();render()}break}
+ case 'tCx':{const x=gA(v);if(x){x.status='cancelled';save();render()}break}
+ case 'tDel':{const x=gA(v);if(x){if(!el.dataset.c){el.dataset.c=1;el.textContent='تأكيد الحذف';return}const k=x.office+'|'+x.date;if(x.src==='user'){S.booked[k]=Math.max(0,(S.booked[k]||0)-x.applicants.length);if(x.time)S.booked[k+'|'+x.time]=Math.max(0,(S.booked[k+'|'+x.time]||0)-x.applicants.length)}S.appts=S.appts.filter(y=>y!==x);save();render()}break}
+ case 'tNx':{const p=gP(v);if(p&&p.st<4){p.st++;(p.ts=p.ts||[])[p.st]=Date.now();save();render()}break}
+ case 'tPv':{const p=gP(v);if(p&&p.st>0){if(p.ts)p.ts[p.st]=null;p.st--;save();render()}break}
+ case 'tReset':if(!el.dataset.c){el.dataset.c=1;el.textContent='اضغط مرة أخرى للتأكيد';return}{const keep={lang:S.lang,done:S.done,best:S.best,scen:S.scen};S=Object.assign(seed(keep.lang),{done:keep.done||{},best:keep.best||0,scen:keep.scen});B=newB();D=null;aRes=pRes=null;save();render();toast('أُعيدت البيانات التجريبية')}break;
+ case 'scGo':S.scen=v;scMsg=null;scPick=null;scFold=false;save();{const sc=SC.find(s=>s.id===v);if(sc.go==='#book')B=newB();if(location.hash===sc.go)render();else location.hash=sc.go}top();break;
+ case 'scFold':if(cur==='book')collect('m',B);scFold=!scFold;render();break;
+ case 'scHide':S.scen=null;scMsg=null;scPick=null;save();render();break;
+ case 'scCheck':scCheck();break;
+ case 'scPick':scCheck(+v);break;
+ case 'qStart':startQuiz();render();break;
+ case 'qPick':if(Q&&Q.pick===null){Q.pick=+v;if(Q.pick===Q.items[Q.i].ans)Q.score++;render()}break;
+ case 'qNext':if(Q){Q.i++;Q.pick=null;if(Q.i>=Q.items.length){Q.done=true;S.best=Math.max(S.best||0,Q.score);save()}render()}break;
+ }}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(el.tagName==='BUTTON'||el.getAttribute('role')==='button'||el.dataset.a==='na')e.preventDefault();act(el.dataset.a,el.dataset.v,el)});
+document.addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-re]'))return;if(cur==='book'){collect('m',B);B.err=[]}if(cur==='desk'){collectDesk();if(D)D.err=[]}render()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;if(f==='aSearch')aSearch();if(f==='pSearch')pSearch();if(f==='dFind')dFind()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#scIn')){e.preventDefault();scCheck()}});
+window.addEventListener('hashchange',()=>{const prev=cur,nx=route();if(prev==='desk')collectDesk();if(prev==='book')collect('m',B);if(nx==='book'&&B.done)B=newB();if(nx==='appointment-status'&&prev!=='appointment-status')delete HV.st;if(nx==='application-status'&&prev!=='application-status')delete HV.ps;menu=null;scMsg=null;render();top()});
+render();
+}
+</script>
+</body>
+</html>
